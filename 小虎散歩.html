@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小虎の万歩計">
+<meta name="theme-color" content="#2b1d14">
+<title>小虎の万歩計</title>
+<style>
+:root{--ink:#2b1d14;--paper:#fbf3e4;--line:#d9c4a0;--red:#e0412f;--accent:#e0412f;--mute:#8a7660}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#2b1d14;color:var(--ink);font-family:"DotGothic16","Hiragino Kaku Gothic ProN",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--paper);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:#2b1d14;color:#fbf3e4;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header .title{font-size:15px;line-height:1.3}
+header .title b{color:#ffd23f;font-size:17px}
+header .pt{background:#fbf3e4;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:15px;white-space:nowrap}
+.room{position:relative;height:300px;overflow:hidden;border-bottom:4px solid #2b1d14}
+.wall{position:absolute;inset:0 0 38% 0}
+.floor{position:absolute;inset:62% 0 0 0;border-top:4px solid rgba(0,0,0,.25)}
+.deco{position:absolute;top:56px;left:14px;font-size:34px}
+.slots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-around;font-size:30px;z-index:1;pointer-events:none}
+.slots span{pointer-events:auto;min-width:40px;text-align:center}
+.tigerbox{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:2}
+#tiger{width:160px;height:192px;image-rendering:pixelated;display:block;animation:bob 1s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.bubble{position:absolute;top:10px;left:10px;right:10px;background:#fff;border:3px solid #2b1d14;border-radius:6px;padding:9px 12px;font-size:15px;line-height:1.45;z-index:3;min-height:46px}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #2b1d14;border-bottom:0}
+.hunger{display:flex;align-items:center;gap:8px;padding:10px 14px 0;font-size:13px;color:var(--mute)}
+.bar{flex:1;height:12px;border:2px solid var(--ink);background:#fff;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+section{display:none;padding:12px 14px}
+section.on{display:block}
+h2{font-size:15px;margin:16px 0 8px;border-left:6px solid var(--red);padding-left:8px}
+.card{background:#fff;border:2px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.big{font-size:34px;line-height:1.1}
+.big small{font-size:14px;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center}
+input[type=number],input[type=date],textarea{font:inherit;font-size:16px;border:2px solid var(--ink);border-radius:6px;padding:9px;background:#fff;color:var(--ink);width:100%}
+textarea{height:90px}
+button{font:inherit;font-size:15px;border:2px solid var(--ink);background:#ffd23f;color:var(--ink);border-radius:6px;padding:9px 12px;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{background:#e6dccb;color:#a39683;border-color:#a39683;box-shadow:0 3px 0 #a39683}
+button.sub{background:#fff}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border:0}
+.item .ic{font-size:30px;width:40px;text-align:center}
+.item .nm{flex:1;font-size:15px}
+.item .nm small{display:block;color:var(--mute);font-size:12px}
+.tag{font-size:12px;background:var(--ink);color:#fff;border-radius:4px;padding:1px 6px;margin-left:4px}
+.lock{opacity:.45}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#2b1d14;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;border:0;border-radius:0;background:transparent;color:#cdb99a;box-shadow:none;padding:11px 0 9px;font-size:12px}
+nav button span{display:block;font-size:20px}
+nav button.on{color:#ffd23f}
+.toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:#ffd23f;color:var(--ink);border:3px solid var(--ink);padding:9px 14px;border-radius:6px;z-index:20;font-size:14px;max-width:90%;text-align:center;display:none}
+.muted{color:var(--mute);font-size:13px;line-height:1.6}
+code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title"><b id="titleName">見習い小虎</b><br><span id="roomName">はじまりの小部屋</span></div>
+    <div class="pt">⭐ <span id="pts">0</span> pt</div>
+  </header>
+
+  <div class="room" id="room">
+    <div class="wall" id="wall"></div>
+    <div class="floor" id="floor"></div>
+    <div class="deco" id="deco"></div>
+    <div class="bubble" id="bubble">…</div>
+    <div class="slots" id="slots"></div>
+    <div class="tigerbox"><canvas id="tiger" width="20" height="24"></canvas></div>
+  </div>
+  <div class="hunger">おなか <div class="bar"><i id="hungerBar" style="width:60%"></i></div><span id="hungerNum">60</span></div>
+
+  <section id="tab-home" class="on">
+    <div class="card">
+      <div class="muted">きょうの歩数</div>
+      <div class="big"><span id="todaySteps">0</span> <small>歩</small></div>
+      <div class="muted" id="todayInfo"></div>
+      <div class="bar" style="margin-top:8px"><i id="goalBar" style="width:0%"></i></div>
+      <div class="muted" id="goalText"></div>
+    </div>
+    <div class="card">
+      <div class="muted">歩数を記録する（ヘルスケアの数字を入力）</div>
+      <div class="row" style="margin:8px 0"><input type="number" id="stepsIn" inputmode="numeric" min="0" max="200000" placeholder="例: 8234"></div>
+      <div class="row" style="margin-bottom:8px"><input type="date" id="dateIn"></div>
+      <button id="stepsBtn" style="width:100%">この歩数にする</button>
+    </div>
+    <div class="card">
+      <div class="muted">次の称号まで</div>
+      <div id="nextTier" style="font-size:16px;margin-top:4px"></div>
+      <div class="bar" style="margin-top:8px"><i id="tierBar" style="width:0%"></i></div>
+    </div>
+  </section>
+
+  <section id="tab-shop">
+    <div class="muted">ポイントでごはんや飾りを買えます。ごはんは何個でも、飾り・おもちゃは1つずつ。</div>
+    <div id="shopList"></div>
+  </section>
+
+  <section id="tab-bag">
+    <div class="muted">もちものを小虎にあげたり、部屋に飾ったりできます（部屋には6個まで）。</div>
+    <div id="bagList"></div>
+  </section>
+
+  <section id="tab-log">
+    <h2>称号と部屋</h2>
+    <div class="card" id="tierList"></div>
+    <h2>さいきんの歩数</h2>
+    <div class="card" id="dayList"></div>
+    <h2>データ</h2>
+    <div class="card">
+      <div class="muted">ブラウザのデータが消えた時のため、ときどき書き出して保存してください。</div>
+      <div class="row" style="margin:8px 0"><button class="sub" id="exportBtn">書き出す</button><button class="sub" id="importBtn">読み込む</button></div>
+      <textarea id="dataBox" placeholder="ここに書き出し結果が出ます／読み込みたいデータを貼ります"></textarea>
+    </div>
+    <h2>ショートカット連携</h2>
+    <div class="card muted">
+      ショートカットアプリで「ヘルスケアサンプルを検索（歩数・今日）」→「合計を計算」→「URLを開く」を作り、URLをこのページのアドレスに <code>?steps=（合計）</code> を付けた形にすると、歩数が自動で入ります。例：<code>https://（このページのアドレス）/?steps=8234</code>
+    </div>
+    <h2>テスト用</h2>
+    <div class="card">
+      <div class="muted">動作確認用です。実際の記録には影響しません（累計の加算とポイントの付与だけ行います）。</div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">
+        <button class="sub" data-test="steps1000">きょう +1,000歩</button>
+        <button class="sub" data-test="bonus100k">累計 +10万歩</button>
+        <button class="sub" data-test="pts500">+500pt</button>
+        <button class="sub" data-test="reset">全部リセット</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav id="nav">
+  <button data-tab="home" class="on"><span>🏠</span>ホーム</button>
+  <button data-tab="shop"><span>🛒</span>ショップ</button>
+  <button data-tab="bag"><span>🎒</span>もちもの</button>
+  <button data-tab="log"><span>📖</span>きろく</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = 'kotora-v1';
+
+/* ---------- ドット絵 ---------- */
+const COL = {K:'#1f1a1a',R:'#e0412f',W:'#fff3e0',N:'#ff8fa3',M:'#8a1c1c',p:'#ff6fa5',y:'#ffd23f',b:'#3b6fd4',r:'#e0412f'};
+// 左半分(10ドット)だけを書き、右は反転して作る
+const HALF = [
+ '...KK.....','..KRRK....','..KKKKKKKK','.KKRKKKRKK','.KKKRKKKKK',
+ 'RKKKKWWWKK','KKKKKWKWKK','RKKKKWWWKK','KKKKKKKWWW','KKKKKKWWWN',
+ 'KKKKKKKWWW','.KKKKKKKKK','...KKRKKKK','...KRKKRKK','...KKKRKKK',
+ '...KKKKKKK','...KKKKKKK','..KKKK....','..WWWW....'
+];
+const WEAR = {
+ ribbon:[[15,0,'p'],[17,0,'p'],[15,1,'p'],[17,1,'p'],[16,1,'p']],
+ scarf:[...Array.from({length:12},(_,i)=>[4+i,12,'y']),[14,13,'y'],[14,14,'y']],
+ hat:[...[1,2,3].flatMap(y=>[7,8,9,10,11,12].map(x=>[x,y-4,'b'])),...[7,8,9,10,11,12].map(x=>[x,0,'r']),...[6,7,8,9,10,11,12,13].map(x=>[x,1,'b'])]
+};
+function grid(expr){
+  const g = HALF.map(h => (h + [...h].reverse().join('')).split(''));
+  const sm = (x,y,c)=>{g[y][x]=c; g[y][19-x]=c;};
+  const blank = ()=>{for(let y=5;y<=7;y++)for(let x=5;x<=7;x++)sm(x,y,'K');};
+  if(expr==='happy'||expr==='eat'){blank();sm(6,5,'W');sm(5,6,'W');sm(7,6,'W');}
+  if(expr==='sleep'){blank();sm(5,6,'W');sm(6,6,'W');sm(7,6,'W');}
+  if(expr==='eat'){sm(8,10,'M');sm(9,10,'M');}
+  if(expr==='wow'){sm(9,10,'M');}
+  return g;
+}
+const cv = $('#tiger'), cx = cv.getContext('2d');
+function draw(expr){
+  expr = expr || 'normal';
+  const OY = 4;
+  cx.clearRect(0,0,20,24);
+  grid(expr).forEach((row,y)=>row.forEach((c,x)=>{ if(c!=='.'){cx.fillStyle=COL[c];cx.fillRect(x,y+OY,1,1);} }));
+  S.worn.forEach(id=>(WEAR[id]||[]).forEach(([x,y,c])=>{cx.fillStyle=COL[c];cx.fillRect(x,y+OY,1,1);}));
+}
+
+/* ---------- データ ---------- */
+const TIERS = [
+ {at:0,       title:'見習い小虎',   room:'はじまりの小部屋',     wall:'#f2d9a8',floor:'#c58a52',deco:'🌱'},
+ {at:100000,  title:'おさんぽ虎',   room:'ひなたの縁側',         wall:'#f6e3b4',floor:'#b9854a',deco:'🌤️'},
+ {at:500000,  title:'まち歩き虎',   room:'茶の間',               wall:'#e8c9a0',floor:'#c9b878',deco:'🍵'},
+ {at:1000000, title:'旅する虎',     room:'竹林の離れ',           wall:'#cfe8c0',floor:'#8cae6a',deco:'🎋'},
+ {at:2000000, title:'山越えの虎',   room:'温泉小屋',             wall:'#e6d0b8',floor:'#7aa7b8',deco:'♨️'},
+ {at:4000000, title:'日本縦断の虎', room:'山の見晴らし台',       wall:'#a9d6f0',floor:'#8a7a66',deco:'⛰️'},
+ {at:10000000,title:'大陸をゆく虎', room:'雲の上の天空部屋',     wall:'#d8ecff',floor:'#f4f8ff',deco:'☁️'},
+ {at:53000000,title:'地球一周の虎', room:'星空の特別室',         wall:'#2b2a5a',floor:'#463d7a',deco:'✨'}
+];
+const ITEMS = [
+ {id:'mikan',kind:'food',name:'みかん',icon:'🍊',price:30,fill:15},
+ {id:'onigiri',kind:'food',name:'おにぎり',icon:'🍙',price:30,fill:20},
+ {id:'dango',kind:'food',name:'おだんご',icon:'🍡',price:40,fill:18},
+ {id:'sakana',kind:'food',name:'おさかな',icon:'🐟',price:50,fill:25},
+ {id:'niku',kind:'food',name:'おにく',icon:'🍖',price:60,fill:35},
+ {id:'nabe',kind:'food',name:'おなべ',icon:'🍲',price:120,fill:60},
+ {id:'ribbon',kind:'wear',name:'リボン',icon:'🎀',price:100},
+ {id:'scarf',kind:'wear',name:'スカーフ',icon:'🧣',price:150},
+ {id:'hat',kind:'wear',name:'ぼうし',icon:'🎩',price:300},
+ {id:'plant',kind:'toy',name:'かんようしょくぶつ',icon:'🪴',price:200},
+ {id:'ball',kind:'toy',name:'ボール',icon:'⚽',price:300},
+ {id:'koi',kind:'toy',name:'こいのぼり',icon:'🎏',price:350},
+ {id:'bear',kind:'toy',name:'くまのぬいぐるみ',icon:'🧸',price:400},
+ {id:'lantern',kind:'toy',name:'ちょうちん',icon:'🏮',price:500},
+ {id:'sofa',kind:'toy',name:'ソファ',icon:'🛋️',price:600}
+];
+const KIND_NAME = {food:'ごはん・おやつ',wear:'かざり（つける）',toy:'おもちゃ・かぐ（へやに飾る）'};
+const byId = id => ITEMS.find(i=>i.id===id);
+
+const DEF = ()=>({days:{},points:0,bonus:0,inv:{},placed:[],worn:[],food:{v:60,t:Date.now()},room:-1,tierSeen:0,recent:[]});
+let S = DEF();
+try{ const raw = localStorage.getItem(KEY); if(raw) S = Object.assign(DEF(), JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- 計算 ---------- */
+const pad = n => String(n).padStart(2,'0');
+const dstr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => dstr(new Date());
+const yesterday = () => { const d=new Date(); d.setDate(d.getDate()-1); return dstr(d); };
+const fmt = n => Number(n).toLocaleString('ja-JP');
+// 1万歩まで1,000歩10pt(=100歩1pt)、1万〜2万歩は1,000歩5pt、上限150pt
+const ptsFor = s => { s=Math.max(0,Math.min(s,20000)); return Math.floor(Math.min(s,10000)/100) + (s>10000?Math.floor((s-10000)/200):0); };
+const total = () => Object.values(S.days).reduce((a,d)=>a+d.steps,0) + S.bonus;
+const tierIdx = t => { let k=0; TIERS.forEach((x,i)=>{ if(t>=x.at) k=i; }); return k; };
+const hunger = () => Math.max(0, Math.min(100, Math.round(S.food.v - (Date.now()-S.food.t)/3600000*4)));
+
+/* ---------- セリフ ---------- */
+const L = {
+ morning:['おはよう！きょうも いっしょに あるこうね','ふぁ…おはよう。おなか すいたなあ','おはよう！きのうは {yest}だったね'],
+ day:['やあ！ぼく、まってたよ','おさんぽ、いってきた？','きょうは いい てんきかな？'],
+ night:['こんばんは。きょうも おつかれさま','ねむくなってきちゃった…','あしたも あるこうね。おやすみ'],
+ yest:['きのうは {y}歩 あるいたよ','きのう {y}歩だったね。すごい！'],
+ mile:['もう {s}歩も あるいたよ！','{s}歩！ぼく、すごい？','あるくの たのしいね。{s}歩だよ！','いいかんじ！ いま {s}歩！'],
+ goal:['1万歩いったー！ きょうは ごちそうがいいな！','やったー！ 1万歩！ ぼく、うれしい！'],
+ zero:['きょうは まだ 0歩だよ。おさんぽ いこう？','あるきたいなあ…'],
+ low:['きょうは {s}歩。もうちょっと あるこう！','{s}歩か。あしたは もっと いけるよ！'],
+ hungry:['おなかが ぺこぺこ…','なにか たべたいな…ごはん まだかな？'],
+ chat:['ぼく、トラだけど こわくないよ','しっぽは ないしょだよ','あのね、ぽかぽかするの すき','だっこは ちょっとだけね'],
+ feed:['おいしい！ もぐもぐ…','わあ、{n}だ！ ありがとう！','もっとちょうだい…はい うそ。まんぞく！'],
+ full:['もう おなかいっぱい…！'],
+ wear:['わあ、かっこいい！ ずっと つけてていい？','にあう？ にあう？'],
+ place:['いいかんじ！ ぼくの へや、すてき','ここに おくの？ たのしみ！'],
+ buy:['わあ、{n}を かったの？ ありがとう！'],
+ tier:['あたらしい称号だ！ 「{t}」になったよ！','すごいすごい！ 「{t}」だって！']
+};
+function pick(cat, vars){
+  vars = vars || {};
+  const list = L[cat];
+  const fresh = list.filter(x => !S.recent.includes(x));
+  const base = (fresh.length ? fresh : list);
+  const line = base[Math.floor(Math.random()*base.length)];
+  S.recent.push(line); if(S.recent.length>10) S.recent.shift();
+  return line.replace(/\{(\w+)\}/g, (_,k)=> vars[k]!==undefined ? vars[k] : '');
+}
+let talkTimer = null;
+function say(text, expr, ms){
+  $('#bubble').textContent = text;
+  draw(expr);
+  clearTimeout(talkTimer);
+  talkTimer = setTimeout(()=>draw('normal'), ms||3500);
+}
+function toast(t){
+  const el = $('#toast'); el.textContent = t; el.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(()=>el.style.display='none', 2600);
+}
+
+/* ---------- 操作 ---------- */
+function applySteps(date, steps){
+  steps = Math.max(0, Math.min(200000, Math.floor(steps)));
+  const before = S.days[date] || {steps:0, awarded:0};
+  const t0 = total();
+  const awarded = Math.max(before.awarded, ptsFor(steps));
+  S.points += awarded - before.awarded;
+  S.days[date] = {steps, awarded};
+  checkTier(t0);
+  save();
+  return {before:before.steps, gain:awarded - before.awarded};
+}
+function checkTier(t0){
+  const now = tierIdx(total());
+  if(now > S.tierSeen){
+    S.tierSeen = now;
+    S.room = -1;
+    const T = TIERS[now];
+    toast('🎉 称号「'+T.title+'」／ 新しい部屋「'+T.room+'」');
+    setTimeout(()=>say(pick('tier',{t:T.title}),'happy',5000), 300);
+  }
+}
+function recordSteps(date, n){
+  const r = applySteps(date, n);
+  const isToday = date === today();
+  if(isToday && Math.floor(n/1000) > Math.floor(r.before/1000)){
+    if(r.before < 10000 && n >= 10000) say(pick('goal'),'happy',5000);
+    else say(pick('mile',{s:fmt(n)}),'happy');
+  } else if(r.gain > 0){
+    toast('⭐ +'+r.gain+'pt');
+  } else {
+    toast('歩数を更新しました');
+  }
+  render();
+}
+function buy(id){
+  const it = byId(id);
+  if(S.points < it.price) return;
+  if(it.kind!=='food' && S.inv[id]) return;
+  S.points -= it.price;
+  S.inv[id] = (S.inv[id]||0) + 1;
+  save(); render();
+  say(pick('buy',{n:it.name}),'happy');
+}
+function feed(id){
+  const it = byId(id);
+  if(!S.inv[id]) return;
+  if(hunger() >= 100){ say(pick('full'),'wow'); return; }
+  S.inv[id]--;
+  S.food = {v:Math.min(100, hunger()+it.fill), t:Date.now()};
+  save(); render();
+  say(pick('feed',{n:it.name}),'eat',3000);
+}
+function toggleWear(id){
+  const i = S.worn.indexOf(id);
+  if(i>=0) S.worn.splice(i,1); else { S.worn.push(id); }
+  save(); render();
+  if(i<0) say(pick('wear'),'happy');
+}
+function togglePlace(id){
+  const i = S.placed.indexOf(id);
+  if(i>=0) S.placed.splice(i,1);
+  else { if(S.placed.length>=6){ toast('へやには6個まで飾れます'); return; } S.placed.push(id); say(pick('place'),'happy'); }
+  save(); render();
+}
+function tapTiger(){
+  const s = (S.days[today()]||{steps:0}).steps;
+  let line, expr='normal';
+  if(hunger() < 30){ line = pick('hungry'); expr='wow'; }
+  else if(s === 0) line = pick('zero');
+  else if(s < 3000) line = pick('low',{s:fmt(s)});
+  else if(s >= 10000){ line = pick('goal'); expr='happy'; }
+  else { line = pick(Math.random()<.5?'mile':'chat',{s:fmt(s)}); expr='happy'; }
+  say(line, expr);
+}
+function greet(){
+  const h = new Date().getHours();
+  const y = S.days[yesterday()];
+  let line;
+  if(y && Math.random()<.5) line = pick('yest',{y:fmt(y.steps)});
+  else if(h<11) line = pick('morning',{yest: y? fmt(y.steps)+'歩':'わからない'});
+  else if(h<18) line = pick('day');
+  else line = pick('night');
+  if(line.includes('歩だったね。') && !y) line = pick('day');
+  say(line, h>=22||h<5 ? 'sleep':'normal', 6000);
+}
+
+/* ---------- 表示 ---------- */
+function render(){
+  const t = total(), ti = tierIdx(t);
+  const roomI = S.room>=0 && S.room<=ti ? S.room : ti;
+  const T = TIERS[ti], R = TIERS[roomI];
+  const td = S.days[today()] || {steps:0, awarded:0};
+  $('#titleName').textContent = T.title;
+  $('#roomName').textContent = R.room;
+  $('#pts').textContent = fmt(S.points);
+  $('#wall').style.background = R.wall;
+  $('#floor').style.background = R.floor;
+  $('#deco').textContent = R.deco;
+  $('#slots').innerHTML = S.placed.map(id=>'<span data-place="'+id+'">'+byId(id).icon+'</span>').join('');
+  const h = hunger();
+  $('#hungerBar').style.width = h+'%'; $('#hungerNum').textContent = h;
+  draw();
+
+  $('#todaySteps').textContent = fmt(td.steps);
+  $('#todayInfo').textContent = '今日のポイント '+td.awarded+'pt ／ 累計 '+fmt(t)+'歩';
+  $('#goalBar').style.width = Math.min(100, td.steps/100)+'%';
+  $('#goalText').textContent = td.steps>=10000 ? '1万歩達成！' : '1万歩まであと '+fmt(10000-td.steps)+'歩';
+  if(ti < TIERS.length-1){
+    const N = TIERS[ti+1];
+    $('#nextTier').textContent = '「'+N.title+'」まで あと '+fmt(N.at-t)+'歩';
+    $('#tierBar').style.width = Math.max(0,Math.min(100,(t-T.at)/(N.at-T.at)*100))+'%';
+  } else { $('#nextTier').textContent = '最高の称号です！'; $('#tierBar').style.width='100%'; }
+
+  // ショップ
+  let html='';
+  ['food','wear','toy'].forEach(k=>{
+    html += '<h2>'+KIND_NAME[k]+'</h2><div class="card">';
+    ITEMS.filter(i=>i.kind===k).forEach(it=>{
+      const own = S.inv[it.id]||0;
+      const sold = k!=='food' && own>0;
+      html += '<div class="item"><div class="ic">'+it.icon+'</div><div class="nm">'+it.name+(k==='food'?'<small>おなか +'+it.fill+(own?'　もっている '+own+'個':'')+'</small>':'')+(sold?'<span class="tag">もっている</span>':'')+'</div>'
+        + '<button data-buy="'+it.id+'"'+((sold||S.points<it.price)?' disabled':'')+'>'+(sold?'済':it.price+'pt')+'</button></div>';
+    });
+    html += '</div>';
+  });
+  $('#shopList').innerHTML = html;
+
+  // もちもの
+  const owned = ITEMS.filter(i=>S.inv[i.id]>0);
+  if(!owned.length){ $('#bagList').innerHTML = '<div class="card muted">まだ なにも ないよ。ショップで買ってみよう。</div>'; }
+  else {
+    let b='';
+    ['food','wear','toy'].forEach(k=>{
+      const list = owned.filter(i=>i.kind===k);
+      if(!list.length) return;
+      b += '<h2>'+KIND_NAME[k]+'</h2><div class="card">';
+      list.forEach(it=>{
+        let btn='';
+        if(k==='food') btn='<button data-feed="'+it.id+'">あげる</button>';
+        if(k==='wear') btn='<button class="sub" data-wear="'+it.id+'">'+(S.worn.includes(it.id)?'はずす':'つける')+'</button>';
+        if(k==='toy') btn='<button class="sub" data-pl="'+it.id+'">'+(S.placed.includes(it.id)?'しまう':'かざる')+'</button>';
+        b += '<div class="item"><div class="ic">'+it.icon+'</div><div class="nm">'+it.name+(k==='food'?'<small>'+S.inv[it.id]+'個</small>':'')+'</div>'+btn+'</div>';
+      });
+      b += '</div>';
+    });
+    $('#bagList').innerHTML = b;
+  }
+
+  // きろく
+  $('#tierList').innerHTML = TIERS.map((x,i)=>{
+    const open = i<=ti;
+    return '<div class="item'+(open?'':' lock')+'"><div class="ic">'+x.deco+'</div><div class="nm">'+(open?x.title:'？？？')+'<small>'+fmt(x.at)+'歩〜 ／ '+(open?x.room:'？？？')+'</small></div>'
+      + (open ? '<button class="sub" data-room="'+i+'"'+(i===roomI?' disabled':'')+'>'+(i===roomI?'いま':'この部屋')+'</button>' : '')+'</div>';
+  }).join('');
+  const keys = Object.keys(S.days).sort().reverse().slice(0,10);
+  $('#dayList').innerHTML = keys.length ? keys.map(k=>'<div class="item"><div class="nm">'+k+'</div><div>'+fmt(S.days[k].steps)+'歩　⭐'+S.days[k].awarded+'</div></div>').join('') : '<div class="muted">まだ記録がありません。</div>';
+}
+
+/* ---------- イベント ---------- */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('button,[data-place]'); if(!b) return;
+  const d = b.dataset;
+  if(d.tab){
+    document.querySelectorAll('section').forEach(s=>s.classList.toggle('on', s.id==='tab-'+d.tab));
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on', x===b));
+    window.scrollTo(0,0);
+  }
+  else if(d.buy) buy(d.buy);
+  else if(d.feed) feed(d.feed);
+  else if(d.wear) toggleWear(d.wear);
+  else if(d.pl) togglePlace(d.pl);
+  else if(d.place) togglePlace(d.place);
+  else if(d.room){ S.room = +d.room; save(); render(); }
+  else if(d.test){
+    if(d.test==='steps1000'){ const k=today(); recordSteps(k, ((S.days[k]||{steps:0}).steps)+1000); }
+    if(d.test==='bonus100k'){ const t0=total(); S.bonus += 100000; checkTier(t0); save(); render(); }
+    if(d.test==='pts500'){ S.points += 500; save(); render(); }
+    if(d.test==='reset' && confirm('全部消して最初からにしますか？')){ S = DEF(); save(); render(); greet(); }
+  }
+});
+$('#stepsBtn').addEventListener('click', ()=>{
+  const n = parseInt($('#stepsIn').value, 10);
+  if(isNaN(n) || n<0){ toast('歩数を入れてね'); return; }
+  recordSteps($('#dateIn').value || today(), n);
+  $('#stepsIn').value = '';
+});
+$('#exportBtn').addEventListener('click', ()=>{ $('#dataBox').value = JSON.stringify(S); $('#dataBox').select(); });
+$('#importBtn').addEventListener('click', ()=>{
+  try{ const o = JSON.parse($('#dataBox').value); S = Object.assign(DEF(), o); save(); render(); toast('読み込みました'); }
+  catch(e){ toast('データを読み込めませんでした'); }
+});
+$('#tiger').addEventListener('click', tapTiger);
+$('#bubble').addEventListener('click', tapTiger);
+
+/* ---------- 起動 ---------- */
+$('#dateIn').value = today();
+setInterval(()=>{ if(!document.hidden){ draw('sleep'); setTimeout(()=>draw('normal'),140); } }, 4500);
+setInterval(()=>{ if(!document.hidden) render(); }, 60000);
+render();
+// ?steps=1234 （&date=YYYY-MM-DD）で歩数を受け取る（ショートカット連携用）
+try{
+  const q = new URLSearchParams(location.search);
+  if(q.has('steps')){
+    const n = parseInt(q.get('steps'),10);
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date')||'') ? q.get('date') : today();
+    if(!isNaN(n)){ recordSteps(d, n); }
+    history.replaceState(null,'',location.pathname);
+  } else { greet(); }
+}catch(e){ greet(); }
+})();
+</script>
+</body>
+</html>
