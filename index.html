@@ -8,25 +8,26 @@
 <meta name="theme-color" content="#2b1d14">
 <title>小虎の万歩計</title>
 <style>
-:root{--ink:#2b1d14;--paper:#fbf3e4;--line:#d9c4a0;--red:#e0412f;--accent:#e0412f;--mute:#8a7660}
+:root{--ink:#2b1d14;--paper:#fbf3e4;--line:#d9c4a0;--red:#e0412f;--mute:#8a7660}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#2b1d14;color:var(--ink);font-family:"DotGothic16","Hiragino Kaku Gothic ProN",system-ui,sans-serif}
+html,body{margin:0;background:#2b1d14;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN",system-ui,sans-serif}
 .app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--paper);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 header{background:#2b1d14;color:#fbf3e4;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header .title{font-size:15px;line-height:1.3}
+header .title{font-size:14px;line-height:1.3}
 header .title b{color:#ffd23f;font-size:17px}
 header .pt{background:#fbf3e4;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:15px;white-space:nowrap}
-.room{position:relative;height:300px;overflow:hidden;border-bottom:4px solid #2b1d14}
-.wall{position:absolute;inset:0 0 38% 0}
-.floor{position:absolute;inset:62% 0 0 0;border-top:4px solid rgba(0,0,0,.25)}
-.deco{position:absolute;top:56px;left:14px;font-size:34px}
-.slots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-around;font-size:30px;z-index:1;pointer-events:none}
-.slots span{pointer-events:auto;min-width:40px;text-align:center}
-.tigerbox{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:2}
-#tiger{width:160px;height:192px;image-rendering:pixelated;display:block;animation:bob 1s steps(2) infinite}
-@keyframes bob{50%{transform:translateY(-4px)}}
-.bubble{position:absolute;top:10px;left:10px;right:10px;background:#fff;border:3px solid #2b1d14;border-radius:6px;padding:9px 12px;font-size:15px;line-height:1.45;z-index:3;min-height:46px}
-.bubble:after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #2b1d14;border-bottom:0}
+.room{position:relative;width:100%;aspect-ratio:13/10;overflow:hidden;border-bottom:4px solid #2b1d14;background:#222}
+.room canvas{image-rendering:pixelated}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#items .it{position:absolute;width:12.3%;aspect-ratio:1}
+.chara{position:absolute;width:41%;aspect-ratio:1;bottom:1%}
+#tiger{left:30%;z-index:3}
+#dragon{left:57%;z-index:2;display:none}
+#zzz{position:absolute;z-index:4;font-size:18px;color:#fff;text-shadow:0 0 3px #000;display:none;animation:zz 1.6s steps(4) infinite;pointer-events:none}
+@keyframes zz{50%{transform:translateY(-6px);opacity:.6}}
+#outLabel{position:absolute;left:0;right:0;bottom:6px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000;display:none;z-index:5}
+.bubble{position:absolute;top:8px;left:8px;right:8px;background:#fff;border:3px solid #2b1d14;border-radius:6px;padding:7px 10px;font-size:14px;line-height:1.45;z-index:6;min-height:40px}
+.bubble.dragon{background:#ffe7e3;border-color:#8f1a22}
 .hunger{display:flex;align-items:center;gap:8px;padding:10px 14px 0;font-size:13px;color:var(--mute)}
 .bar{flex:1;height:12px;border:2px solid var(--ink);background:#fff;border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--red);transition:width .3s}
@@ -43,20 +44,30 @@ button{font:inherit;font-size:15px;border:2px solid var(--ink);background:#ffd23
 button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 button:disabled{background:#e6dccb;color:#a39683;border-color:#a39683;box-shadow:0 3px 0 #a39683}
 button.sub{background:#fff}
+button.go{background:#e0412f;color:#fff}
 .item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .item:last-child{border:0}
-.item .ic{font-size:30px;width:40px;text-align:center}
+.item .ic{width:40px;height:40px;flex:none}
+.item .ic canvas,.ico canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
 .item .nm{flex:1;font-size:15px}
 .item .nm small{display:block;color:var(--mute);font-size:12px}
+.item .row button{padding:7px 8px;font-size:13px}
 .tag{font-size:12px;background:var(--ink);color:#fff;border-radius:4px;padding:1px 6px;margin-left:4px}
 .lock{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 10px}
+.chips button{font-size:13px;padding:6px 9px}
 nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#2b1d14;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
-nav button{flex:1;border:0;border-radius:0;background:transparent;color:#cdb99a;box-shadow:none;padding:11px 0 9px;font-size:12px}
+nav button{flex:1;border:0;border-radius:0;background:transparent;color:#cdb99a;box-shadow:none;padding:11px 0 9px;font-size:11px}
 nav button span{display:block;font-size:20px}
 nav button.on{color:#ffd23f}
 .toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top));transform:translateX(-50%);background:#ffd23f;color:var(--ink);border:3px solid var(--ink);padding:9px 14px;border-radius:6px;z-index:20;font-size:14px;max-width:90%;text-align:center;display:none}
 .muted{color:var(--mute);font-size:13px;line-height:1.6}
 code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
+.photos{display:grid;grid-template-columns:1fr;gap:12px}
+.photo{background:#fff;border:2px solid var(--line);border-radius:4px;padding:8px 8px 6px;box-shadow:0 2px 0 var(--line)}
+.photo canvas{width:100%;display:block;image-rendering:pixelated;aspect-ratio:80/56;border:2px solid #2b1d14}
+.photo .cap{font-size:13px;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+.wx{display:flex;gap:10px;align-items:center;margin-top:6px;font-size:14px}
 </style>
 </head>
 <body>
@@ -67,12 +78,13 @@ code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
   </header>
 
   <div class="room" id="room">
-    <div class="wall" id="wall"></div>
-    <div class="floor" id="floor"></div>
-    <div class="deco" id="deco"></div>
+    <canvas id="bg" width="130" height="100"></canvas>
+    <div id="items"></div>
+    <canvas id="dragon" class="chara" width="32" height="32"></canvas>
+    <canvas id="tiger" class="chara" width="32" height="32"></canvas>
+    <div id="zzz">z z z</div>
+    <div id="outLabel">おでかけ中…</div>
     <div class="bubble" id="bubble">…</div>
-    <div class="slots" id="slots"></div>
-    <div class="tigerbox"><canvas id="tiger" width="20" height="24"></canvas></div>
   </div>
   <div class="hunger">おなか <div class="bar"><i id="hungerBar" style="width:60%"></i></div><span id="hungerNum">60</span></div>
 
@@ -84,6 +96,21 @@ code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
       <div class="bar" style="margin-top:8px"><i id="goalBar" style="width:0%"></i></div>
       <div class="muted" id="goalText"></div>
     </div>
+
+    <div class="card" id="outCard">
+      <div style="font-size:15px">おでかけ</div>
+      <div class="muted" id="outInfo" style="margin:4px 0 8px"></div>
+      <button class="go" id="outBtn" style="width:100%">小虎をおでかけさせる</button>
+      <div id="lastOut"></div>
+      <div class="muted" style="margin-top:8px">天気を知るため、おおまかな位置（小数点2桁）だけを天気サービスに送ります。位置の記録は端末の中にだけ残ります。</div>
+    </div>
+
+    <div class="card" id="dragonCard" style="display:none">
+      <div style="font-size:15px">龍が遊びに来ています</div>
+      <div class="muted" style="margin:4px 0 8px">龍をタップすると話しかけられます。</div>
+      <button id="dragonPhotoBtn" style="width:100%">龍と写真を撮る</button>
+    </div>
+
     <div class="card">
       <div class="muted">歩数を記録する（ヘルスケアの数字を入力）</div>
       <div class="row" style="margin:8px 0"><input type="number" id="stepsIn" inputmode="numeric" min="0" max="200000" placeholder="例: 8234"></div>
@@ -103,8 +130,17 @@ code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
   </section>
 
   <section id="tab-bag">
-    <div class="muted">もちものを小虎にあげたり、部屋に飾ったりできます（部屋には6個まで）。</div>
+    <div class="muted">もちものを小虎にあげたり、部屋に飾ったりできます。おもちゃ・かぐは、置く場所を選べます。</div>
     <div id="bagList"></div>
+  </section>
+
+  <section id="tab-album">
+    <h2>写真</h2>
+    <div class="photos" id="photoList"></div>
+    <h2>おみやげ</h2>
+    <div class="card" id="souvList"></div>
+    <h2>おでかけの記録</h2>
+    <div class="card" id="outLog"></div>
   </section>
 
   <section id="tab-log">
@@ -120,15 +156,17 @@ code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
     </div>
     <h2>ショートカット連携</h2>
     <div class="card muted">
-      ショートカットアプリで「ヘルスケアサンプルを検索（歩数・今日）」→「合計を計算」→「URLを開く」を作り、URLをこのページのアドレスに <code>?steps=（合計）</code> を付けた形にすると、歩数が自動で入ります。例：<code>https://（このページのアドレス）/?steps=8234</code>
+      ショートカットアプリで「ヘルスケアサンプルを検索（歩数・今日）」→「合計を計算」→「URLを開く」を作り、URLをこのページのアドレスに <code>?steps=（合計）</code> を付けた形にすると、歩数が自動で入ります。
     </div>
     <h2>テスト用</h2>
     <div class="card">
-      <div class="muted">動作確認用です。実際の記録には影響しません（累計の加算とポイントの付与だけ行います）。</div>
+      <div class="muted">動作確認用です。</div>
       <div class="row" style="margin-top:8px;flex-wrap:wrap">
         <button class="sub" data-test="steps1000">きょう +1,000歩</button>
+        <button class="sub" data-test="steps2000">きょう +2,000歩</button>
         <button class="sub" data-test="bonus100k">累計 +10万歩</button>
         <button class="sub" data-test="pts500">+500pt</button>
+        <button class="sub" data-test="dragon">龍を呼ぶ</button>
         <button class="sub" data-test="reset">全部リセット</button>
       </div>
     </div>
@@ -139,6 +177,7 @@ code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
   <button data-tab="home" class="on"><span>🏠</span>ホーム</button>
   <button data-tab="shop"><span>🛒</span>ショップ</button>
   <button data-tab="bag"><span>🎒</span>もちもの</button>
+  <button data-tab="album"><span>📷</span>アルバム</button>
   <button data-tab="log"><span>📖</span>きろく</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -147,339 +186,837 @@ code{background:#efe3cc;padding:1px 4px;border-radius:3px;word-break:break-all}
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const KEY = 'kotora-v1';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- ドット絵 ---------- */
-const COL = {K:'#1f1a1a',R:'#e0412f',W:'#fff3e0',N:'#ff8fa3',M:'#8a1c1c',p:'#ff6fa5',y:'#ffd23f',b:'#3b6fd4',r:'#e0412f'};
-// 左半分(10ドット)だけを書き、右は反転して作る
-const HALF = [
- '...KK.....','..KRRK....','..KKKKKKKK','.KKRKKKRKK','.KKKRKKKKK',
- 'RKKKKWWWKK','KKKKKWKWKK','RKKKKWWWKK','KKKKKKKWWW','KKKKKKWWWN',
- 'KKKKKKKWWW','.KKKKKKKKK','...KKRKKKK','...KRKKRKK','...KKKRKKK',
- '...KKKKKKK','...KKKKKKK','..KKKK....','..WWWW....'
-];
-const WEAR = {
- ribbon:[[15,0,'p'],[17,0,'p'],[15,1,'p'],[17,1,'p'],[16,1,'p']],
- scarf:[...Array.from({length:12},(_,i)=>[4+i,12,'y']),[14,13,'y'],[14,14,'y']],
- hat:[...[1,2,3].flatMap(y=>[7,8,9,10,11,12].map(x=>[x,y-4,'b'])),...[7,8,9,10,11,12].map(x=>[x,0,'r']),...[6,7,8,9,10,11,12,13].map(x=>[x,1,'b'])]
-};
-function grid(expr){
-  const g = HALF.map(h => (h + [...h].reverse().join('')).split(''));
-  const sm = (x,y,c)=>{g[y][x]=c; g[y][19-x]=c;};
-  const blank = ()=>{for(let y=5;y<=7;y++)for(let x=5;x<=7;x++)sm(x,y,'K');};
-  if(expr==='happy'||expr==='eat'){blank();sm(6,5,'W');sm(5,6,'W');sm(7,6,'W');}
-  if(expr==='sleep'){blank();sm(5,6,'W');sm(6,6,'W');sm(7,6,'W');}
-  if(expr==='eat'){sm(8,10,'M');sm(9,10,'M');}
-  if(expr==='wow'){sm(9,10,'M');}
+/* ================= ドット絵の道具 ================= */
+const C = {fur:'#33282e',fur2:'#463840',red:'#d02f3f',cream:'#f6e4c9',pink:'#f0a3ab',ol:'#120b0f',nose:'#e0728a',mouth:'#8f1f2f',eye:'#050305',w:'#ffffff'};
+const WEAR = {ribbon:{c:'#ff6fa5',d:'#c93a7a'},scarf:{c:'#ffd23f',d:'#e0922f'},hat:{c:'#3b6fd4',d:'#e0412f',p:'#ffffff'}};
+
+function G(c){
+  const x = c.getContext('2d'), w = c.width, h = c.height;
+  const g = {c,x,w,h,
+    px(a,b,col){x.fillStyle=col;x.fillRect(a,b,1,1);},
+    rect(a,b,ww,hh,col){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(ww),Math.round(hh));},
+    ell(cx,cy,rx,ry,col){x.fillStyle=col;for(let yy=Math.floor(cy-ry);yy<=Math.ceil(cy+ry);yy++)for(let xx=Math.floor(cx-rx);xx<=Math.ceil(cx+rx);xx++){const dx=(xx+.5-cx)/rx,dy=(yy+.5-cy)/ry;if(dx*dx+dy*dy<=1)x.fillRect(xx,yy,1,1);}},
+    sym(a,b,col,ww=1,hh=1){x.fillStyle=col;x.fillRect(a,b,ww,hh);x.fillRect(w-a-ww,b,ww,hh);},
+    outline(col){const d=x.getImageData(0,0,w,h).data;const s=(a,b)=>a>=0&&b>=0&&a<w&&b<h&&d[(b*w+a)*4+3]>0;x.fillStyle=col;for(let b=0;b<h;b++)for(let a=0;a<w;a++)if(!s(a,b)&&(s(a-1,b)||s(a+1,b)||s(a,b-1)||s(a,b+1)))x.fillRect(a,b,1,1);},
+    shadow(){x.save();x.globalCompositeOperation='destination-over';g.ell(w/2,h-2,10,1.6,'rgba(40,20,20,.28)');x.restore();}
+  };
   return g;
 }
-const cv = $('#tiger'), cx = cv.getContext('2d');
-function draw(expr){
-  expr = expr || 'normal';
-  const OY = 4;
-  cx.clearRect(0,0,20,24);
-  grid(expr).forEach((row,y)=>row.forEach((c,x)=>{ if(c!=='.'){cx.fillStyle=COL[c];cx.fillRect(x,y+OY,1,1);} }));
-  S.worn.forEach(id=>(WEAR[id]||[]).forEach(([x,y,c])=>{cx.fillStyle=COL[c];cx.fillRect(x,y+OY,1,1);}));
+function mk(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return G(c);}
+
+const tailBlocks = (g,pts) => pts.forEach((p,i) => g.rect(p[0],p[1],2,2,i%2?C.red:C.fur));
+function hatDome(g,cx,top,rows,hw){
+  for(let i=0;i<rows;i++){const y=top+i;const t=(rows-i)/rows;const half=Math.round(Math.sqrt(1-t*t*0.9)*hw);g.rect(cx-half,y,half*2,1,WEAR.hat.c);}
+}
+function bow(g,x,y){const W=WEAR.ribbon;g.rect(x,y,2,3,W.c);g.rect(x+4,y,2,3,W.c);g.rect(x+2,y+1,2,2,W.d);}
+
+/* ---- 小虎（正面） ---- */
+function tFront(g,o,W){
+  tailBlocks(g,[[22,27],[25,26],[27,24],[27,21],[26,18],[25,17]]);
+  g.ell(16,23.5,7,5.5,C.fur); g.ell(16,24.5,3,4,C.cream);
+  [20,22,24,26].forEach(y=>g.sym(10,y,C.red,2,1));
+  g.ell(12,28.5,3,2,C.cream); g.ell(20,28.5,3,2,C.cream);
+  g.sym(11,29,'#c9a98a'); g.sym(13,29,'#c9a98a');
+  g.ell(6.5,15,2.6,2.6,C.fur); g.ell(25.5,15,2.6,2.6,C.fur);
+  g.ell(16,12,10,8.5,C.fur);
+  g.ell(8,5.5,3.2,3,C.fur); g.ell(24,5.5,3.2,3,C.fur);
+  g.ell(8,6,1.6,1.7,C.pink); g.ell(24,6,1.6,1.7,C.pink);
+  g.rect(15,2,2,2,C.fur);
+  g.rect(15,4,2,3,C.red); g.sym(12,5,C.red,1,2); g.sym(10,7,C.red,2,1);
+  g.sym(6,12,C.red,3,1); g.sym(6,14,C.red,2,1);
+  g.ell(16,16,5.2,3.3,C.cream);
+  g.sym(11,7,C.cream,2,1);
+  const e=o.expr;
+  if(e==='happy'||e==='eat'){g.sym(10,12,C.eye);g.sym(11,11,C.eye,2,1);g.sym(13,12,C.eye);g.sym(10,13,C.eye,1,0);}
+  else if(e==='blink'){g.sym(11,12,C.eye,3,1);}
+  else{g.sym(10,9,C.eye,4,5);g.sym(11,9,C.w,1,2);g.sym(13,13,'#8a7a90');}
+  g.rect(15,14,2,1,C.nose);
+  if(e==='happy'||e==='eat'){g.rect(14,16,4,2,C.mouth);g.rect(15,17,2,1,C.pink);}
+  else if(e==='wow'){g.rect(15,16,2,2,C.mouth);}
+  else{g.sym(14,16,C.ol);g.rect(15,17,2,1,C.ol);}
+  if(W.includes('scarf')){const s=WEAR.scarf;g.rect(9,20,14,2,s.c);g.px(12,20,s.d);g.px(15,21,s.d);g.px(18,20,s.d);g.rect(20,22,3,5,s.c);g.rect(20,24,3,1,s.d);g.rect(20,26,3,1,s.d);}
+  if(W.includes('ribbon'))bow(g,22,1);
+  if(W.includes('hat')){hatDome(g,16,2,5,6);g.rect(10,7,12,2,WEAR.hat.d);g.ell(16,2,1.6,1.6,WEAR.hat.p);}
+}
+/* ---- 小虎（横・右向き）。frame 0/1 ---- */
+function tSide(g,o,W){
+  const f=o.frame;
+  tailBlocks(g,[[5,19],[3,18],[2,16],[2,13],[3,11],[4,9]]);
+  const leg=(x,d,col)=>{g.rect(x+d,21,3,6,col);g.rect(x+d,27,4,2,C.cream);};
+  leg(10,f?-2:2,C.fur2); leg(15,f?2:-2,C.fur2);
+  g.ell(13.5,20,9,5,C.fur);
+  [6,9,12,15,18].forEach(i=>g.rect(i,16,1,4,C.red));
+  leg(6,f?2:-2,C.fur); leg(19,f?-2:2,C.fur);
+  g.ell(19,23,2.8,2.4,C.cream);
+  g.ell(26,5.2,2.6,2.8,C.fur);
+  g.ell(22,12,8,7,C.fur);
+  g.ell(19,5,3,3,C.fur); g.ell(19,5.6,1.5,1.6,C.pink);
+  g.rect(21,3,2,2,C.fur);
+  g.rect(21,5,1,3,C.red); g.rect(23,6,1,2,C.red); g.rect(16,12,2,1,C.red); g.rect(15,14,2,1,C.red);
+  g.ell(27.5,15,3,2.4,C.cream);
+  g.rect(30,13,2,2,C.nose);
+  g.rect(24,8,2,1,C.cream);
+  const e=o.expr;
+  if(e==='happy'||e==='eat'){g.px(23,12,C.eye);g.px(24,11,C.eye);g.px(25,11,C.eye);g.px(26,12,C.eye);g.rect(28,17,3,2,C.mouth);}
+  else if(e==='blink'){g.rect(23,12,3,1,C.eye);g.rect(28,17,3,1,C.ol);}
+  else{g.rect(23,9,3,5,C.eye);g.rect(23,9,1,2,C.w);g.rect(28,17,3,1,C.ol);}
+  if(W.includes('scarf')){const s=WEAR.scarf;g.rect(15,19,10,2,s.c);g.rect(15,21,3,5,s.c);g.rect(15,23,3,1,s.d);g.rect(15,25,3,1,s.d);}
+  if(W.includes('ribbon'))bow(g,14,1);
+  if(W.includes('hat')){hatDome(g,22,2,5,6);g.rect(16,7,12,2,WEAR.hat.d);g.ell(22,2,1.6,1.6,WEAR.hat.p);}
+}
+/* ---- 小虎（後ろ） ---- */
+function tBack(g,o,W){
+  tailBlocks(g,[[22,27],[25,27],[27,25],[28,22],[27,20]]);
+  g.ell(16,23.5,7.5,5.5,C.fur);
+  g.sym(10,19,C.red,4,1); g.sym(9,22,C.red,4,1); g.sym(10,25,C.red,4,1);
+  g.ell(12,28.5,3,2,C.cream); g.ell(20,28.5,3,2,C.cream);
+  g.ell(6.5,15,2.6,2.6,C.fur); g.ell(25.5,15,2.6,2.6,C.fur);
+  g.ell(16,12,10,8.5,C.fur);
+  g.ell(8,5.5,3.2,3,C.fur); g.ell(24,5.5,3.2,3,C.fur);
+  g.ell(8,6,1.6,1.7,C.fur2); g.ell(24,6,1.6,1.7,C.fur2);
+  g.rect(15,2,2,2,C.fur);
+  g.rect(15,4,2,5,C.red); g.sym(11,7,C.red,3,1); g.sym(9,10,C.red,4,1); g.sym(10,13,C.red,4,1); g.sym(11,16,C.red,3,1);
+  if(W.includes('scarf')){const s=WEAR.scarf;g.rect(9,20,14,2,s.c);g.px(12,20,s.d);g.px(18,20,s.d);g.rect(20,22,3,5,s.c);g.rect(20,24,3,1,s.d);}
+  if(W.includes('ribbon'))bow(g,22,1);
+  if(W.includes('hat')){hatDome(g,16,2,5,6);g.rect(10,7,12,2,WEAR.hat.d);g.ell(16,2,1.6,1.6,WEAR.hat.p);}
+}
+/* ---- 小虎（寝る・左向き） ---- */
+function tSleep(g,o,W){
+  g.ell(17,23,11,6,C.fur);
+  [12,15,18,21,24].forEach(x=>g.rect(x,18,1,4,C.red));
+  g.ell(5.5,14,2.6,2.6,C.fur); g.ell(12,13.5,2.6,2.6,C.fur);
+  g.ell(9,19.5,7,6,C.fur);
+  g.px(5,14,C.pink); g.px(12,13,C.pink);
+  g.rect(9,14,1,3,C.red); g.rect(7,15,1,2,C.red); g.rect(12,16,1,2,C.red);
+  g.ell(4.5,21.5,3,2.2,C.cream); g.rect(2,20,2,1,C.nose);
+  g.rect(6,18,3,1,C.eye); g.px(5,19,C.eye);
+  tailBlocks(g,[[26,26],[23,27],[20,27],[17,27],[14,27],[11,27]]); g.rect(9,27,2,2,C.cream);
+  g.ell(10,26.5,3,1.8,C.cream);
+  if(W.includes('scarf')){const s=WEAR.scarf;g.rect(14,16,3,9,s.c);g.rect(14,19,3,1,s.d);g.rect(14,22,3,1,s.d);}
+  if(W.includes('ribbon'))bow(g,9,10);
+  if(W.includes('hat')){hatDome(g,9,9,5,5);g.rect(4,13,10,2,WEAR.hat.d);g.ell(9,9,1.6,1.6,WEAR.hat.p);}
+}
+/* ---- 龍（正面） ---- */
+function dFront(g,o){
+  const R='#c0262d',R2='#8f1a22',K='#2a1418',cr=C.cream,tan='#e0c090';
+  [[22,27],[25,27],[27,25],[28,22]].forEach((p,i)=>g.rect(p[0],p[1],2,2,i%2?R2:R));
+  g.rect(29,19,2,3,R2); g.rect(30,17,1,3,R2);
+  g.ell(16,23.5,7.5,6,R);
+  g.ell(16,24.5,3.4,5,cr); [21,23,25,27].forEach(y=>g.rect(13,y,6,1,tan));
+  [[10,20],[20,19],[9,25],[21,25],[12,28]].forEach(([x,y])=>g.rect(x,y,2,2,K));
+  g.ell(12,28.5,3,2,cr); g.ell(20,28.5,3,2,cr); g.sym(10,30,K); g.sym(12,30,K);
+  g.ell(7,12,3.2,4.5,R2); g.ell(25,12,3.2,4.5,R2); g.ell(16,6.5,7,3,R2);
+  g.sym(3,8,R2,2,2); g.sym(4,5,R2,2,2); g.sym(7,2,R2,2,2); g.sym(12,1,R2,2,2);
+  g.ell(16,13,8,6.5,R);
+  g.sym(10,5,cr,2,2); g.sym(9,3,cr,2,2); g.sym(8,1,cr,1,2);
+  g.ell(16,16.5,4.8,3,'#d4503f'); g.ell(10.5,16.5,2,1.8,cr); g.ell(21.5,16.5,2,1.8,cr);
+  g.sym(10,10,R2,2,1); g.sym(12,11,R2);
+  if(o.expr==='blink'){g.sym(11,12,C.eye,3,1);}
+  else{g.sym(11,12,C.eye,3,2);g.sym(11,12,'#ffd23f');}
+  g.sym(14,16,C.eye);
+  if(o.expr==='happy'){g.sym(13,18,C.eye);g.sym(14,19,C.eye,2,1);} else g.sym(13,18,C.eye,3,1);
+  g.sym(8,17,cr); g.sym(7,18,cr); g.sym(5,19,cr,2,1); g.sym(3,18,cr,2,1);
+  g.sym(14,21,K,2,1);
+}
+const spriteCache = new Map();
+function finish(g){g.outline(C.ol);g.shadow();return g.c;}
+function tigerSprite(pose,frame,expr){
+  const W=S.worn.slice().sort();
+  const k=['t',pose,frame,expr,W.join()].join('|');
+  if(spriteCache.has(k))return spriteCache.get(k);
+  const g=mk(32); const o={expr,frame};
+  ({front:tFront,side:tSide,back:tBack,sleep:tSleep}[pose]||tFront)(g,o,W);
+  const c=finish(g); spriteCache.set(k,c); return c;
+}
+function dragonSprite(expr){
+  const k='d|'+expr; if(spriteCache.has(k))return spriteCache.get(k);
+  const g=mk(32); dFront(g,{expr}); const c=finish(g); spriteCache.set(k,c); return c;
 }
 
-/* ---------- データ ---------- */
+/* ---- アイテムのドット絵（16x16） ---- */
+const ICON = {
+ mikan:g=>{g.ell(8,9.5,5.5,5,'#ff9f1c');g.ell(6.5,8,1.6,1.2,'#ffd08a');g.rect(8,3,1,2,'#6b4a2a');g.rect(9,3,3,2,'#4caf50');},
+ onigiri:g=>{for(let y=3;y<=13;y++){const h=Math.round(1+(y-3)*.55);g.rect(8-h,y,2*h,1,'#fffdf5');}g.rect(5,10,6,4,'#1f2a24');},
+ dango:g=>{for(let i=0;i<12;i++)g.px(2+i,2+Math.round(i*1.05),'#8a5a2b');g.ell(5,5,2.8,2.8,'#ff9fc0');g.ell(8,8.5,2.8,2.8,'#fffaf0');g.ell(11,12,2.8,2.8,'#8fd36a');},
+ sakana:g=>{g.ell(7,8,5.5,3.5,'#5aa9e6');g.rect(12,5,2,7,'#5aa9e6');g.rect(4,9,7,1,'#cfe9fb');g.px(4,7,'#0b0709');g.rect(8,6,1,4,'#3b7bc0');},
+ niku:g=>{g.rect(9,11,6,2,C.cream);g.px(14,10,C.cream);g.px(14,13,C.cream);g.ell(7.5,8,5.5,4.5,'#c0392b');g.ell(6,6.5,2.5,1.5,'#e8776d');g.px(9,9,'#f5c0c0');g.px(7,10,'#f5c0c0');},
+ nabe:g=>{g.rect(1,9,2,2,'#2f2f36');g.rect(13,9,2,2,'#2f2f36');g.ell(8,10,6,4,'#4a4a52');g.rect(2,8,12,1,'#6a6a74');g.ell(8,7,5,2.3,'#7b7b86');g.rect(7,3,2,2,'#2f2f36');g.px(5,1,'#dfe6ec');g.px(11,1,'#dfe6ec');},
+ karubi:g=>{g.ell(8,10.5,7.5,3.6,'#fffdf5');g.ell(8,9,6,3,'#d8465a');[[5,8],[7,9],[9,8],[11,9],[8,10],[6,10]].forEach(([x,y])=>g.px(x,y,'#ffd9dc'));[[13,2],[12,3],[13,3],[14,3],[13,4]].forEach(([x,y])=>g.px(x,y,'#ffd23f'));},
+ ribbon:g=>{const W=WEAR.ribbon;g.ell(4.5,8,3.5,3.2,W.c);g.ell(11.5,8,3.5,3.2,W.c);g.rect(7,6,2,4,W.d);g.rect(6,10,1,3,W.c);g.rect(9,10,1,3,W.c);},
+ scarf:g=>{const W=WEAR.scarf;g.rect(2,4,12,3,W.c);g.px(4,5,W.d);g.px(7,5,W.d);g.px(10,5,W.d);g.rect(10,7,3,7,W.c);g.rect(10,10,3,1,W.d);g.rect(10,12,3,1,W.d);},
+ hat:g=>{hatDome(g,8,3,6,6.5);g.rect(2,9,12,3,WEAR.hat.d);g.ell(8,3,1.8,1.8,WEAR.hat.p);},
+ plant:g=>{g.ell(5,7,1.8,3.2,'#3fa34d');g.ell(8,5,1.8,4,'#4cc060');g.ell(11,7,1.8,3.2,'#3fa34d');g.rect(4,10,8,2,'#d98a55');g.rect(5,12,6,3,'#c06a3a');},
+ ball:g=>{g.ell(8,8,6,6,'#fff');g.rect(7,7,2,2,'#222');[[4,5],[3,8],[5,11],[10,11],[12,8],[11,5]].forEach(([x,y])=>g.px(x,y,'#222'));},
+ koi:g=>{g.rect(2,1,1,14,'#8a5a2b');g.rect(2,1,3,1,'#8a5a2b');g.ell(9,5,4.5,2.4,'#e0412f');g.rect(13,4,2,3,'#e0412f');g.px(6,4,'#fff');g.ell(9,10,4.5,2.4,'#3b6fd4');g.rect(13,9,2,3,'#3b6fd4');g.px(6,9,'#fff');},
+ bear:g=>{g.ell(4.5,3,1.8,1.8,'#9a6a3c');g.ell(11.5,3,1.8,1.8,'#9a6a3c');g.ell(8,11.5,4.5,3.8,'#b07a4a');g.ell(8,6.5,4.6,4,'#b07a4a');g.ell(8,8,2,1.5,C.cream);g.px(8,7,'#2a1a1a');g.px(6,5,'#1a1010');g.px(10,5,'#1a1010');},
+ lantern:g=>{g.rect(6,1,4,2,'#2a2a2a');g.ell(8,8,4.8,5,'#e0412f');g.rect(4,6,8,1,'#c02f20');g.rect(4,9,8,1,'#c02f20');g.rect(6,13,4,2,'#2a2a2a');g.px(7,7,'#ff9a6b');},
+ sofa:g=>{g.rect(2,4,12,6,'#7a5ac0');g.rect(1,9,14,4,'#9a7ae0');g.rect(0,7,3,6,'#8a68d0');g.rect(13,7,3,6,'#8a68d0');g.rect(2,13,2,2,'#4a3a20');g.rect(12,13,2,2,'#4a3a20');g.rect(7,5,2,4,'#8a68d0');},
+};
+function hashColor(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return `hsl(${h%360},55%,55%)`;}
+const iconCache=new Map();
+function iconCanvas(id){
+  if(iconCache.has(id))return iconCache.get(id);
+  const g=mk(16);
+  if(ICON[id])ICON[id](g);
+  else {const col=hashColor(id);g.rect(2,6,12,8,col);g.rect(1,4,14,3,col);g.rect(7,4,2,10,'#ffd23f');g.rect(5,2,2,2,'#ffd23f');g.rect(9,2,2,2,'#ffd23f');}
+  g.outline(C.ol);
+  iconCache.set(id,g.c);return g.c;
+}
+function iconEl(id){const c=document.createElement('canvas');c.width=c.height=16;c.getContext('2d').drawImage(iconCanvas(id),0,0);return c;}
+function fillIcons(root=document){root.querySelectorAll('[data-ico]').forEach(el=>{if(!el.firstChild)el.appendChild(iconEl(el.dataset.ico));});}
+
+/* ================= データ ================= */
 const TIERS = [
- {at:0,       title:'見習い小虎',   room:'はじまりの小部屋',     wall:'#f2d9a8',floor:'#c58a52',deco:'🌱'},
- {at:100000,  title:'おさんぽ虎',   room:'ひなたの縁側',         wall:'#f6e3b4',floor:'#b9854a',deco:'🌤️'},
- {at:500000,  title:'まち歩き虎',   room:'茶の間',               wall:'#e8c9a0',floor:'#c9b878',deco:'🍵'},
- {at:1000000, title:'旅する虎',     room:'竹林の離れ',           wall:'#cfe8c0',floor:'#8cae6a',deco:'🎋'},
- {at:2000000, title:'山越えの虎',   room:'温泉小屋',             wall:'#e6d0b8',floor:'#7aa7b8',deco:'♨️'},
- {at:4000000, title:'日本縦断の虎', room:'山の見晴らし台',       wall:'#a9d6f0',floor:'#8a7a66',deco:'⛰️'},
- {at:10000000,title:'大陸をゆく虎', room:'雲の上の天空部屋',     wall:'#d8ecff',floor:'#f4f8ff',deco:'☁️'},
- {at:53000000,title:'地球一周の虎', room:'星空の特別室',         wall:'#2b2a5a',floor:'#463d7a',deco:'✨'}
+ {at:0,title:'見習い小虎',room:'はじまりの小部屋',wall:'#f2d9a8',floor:'#c58a52',rug:'#e0412f',deco:'🌱'},
+ {at:100000,title:'おさんぽ虎',room:'ひなたの縁側',wall:'#f6e3b4',floor:'#b9854a',rug:'#f0a33a',deco:'🌤️'},
+ {at:500000,title:'まち歩き虎',room:'茶の間',wall:'#e8c9a0',floor:'#b4a766',rug:'#6f8f5a',deco:'🍵'},
+ {at:1000000,title:'旅する虎',room:'竹林の離れ',wall:'#cfe8c0',floor:'#8cae6a',rug:'#3f7a5a',deco:'🎋'},
+ {at:2000000,title:'山越えの虎',room:'温泉小屋',wall:'#e6d0b8',floor:'#7aa7b8',rug:'#d98a55',deco:'♨️'},
+ {at:4000000,title:'日本縦断の虎',room:'山の見晴らし台',wall:'#a9d6f0',floor:'#8a7a66',rug:'#c0392b',deco:'⛰️'},
+ {at:10000000,title:'大陸をゆく虎',room:'雲の上の天空部屋',wall:'#d8ecff',floor:'#f4f8ff',rug:'#7aa7e8',deco:'☁️'},
+ {at:53000000,title:'地球一周の虎',room:'星空の特別室',wall:'#2b2a5a',floor:'#463d7a',rug:'#ffd23f',deco:'✨'}
 ];
 const ITEMS = [
- {id:'mikan',kind:'food',name:'みかん',icon:'🍊',price:30,fill:15},
- {id:'onigiri',kind:'food',name:'おにぎり',icon:'🍙',price:30,fill:20},
- {id:'dango',kind:'food',name:'おだんご',icon:'🍡',price:40,fill:18},
- {id:'sakana',kind:'food',name:'おさかな',icon:'🐟',price:50,fill:25},
- {id:'niku',kind:'food',name:'おにく',icon:'🍖',price:60,fill:35},
- {id:'nabe',kind:'food',name:'おなべ',icon:'🍲',price:120,fill:60},
- {id:'ribbon',kind:'wear',name:'リボン',icon:'🎀',price:100},
- {id:'scarf',kind:'wear',name:'スカーフ',icon:'🧣',price:150},
- {id:'hat',kind:'wear',name:'ぼうし',icon:'🎩',price:300},
- {id:'plant',kind:'toy',name:'かんようしょくぶつ',icon:'🪴',price:200},
- {id:'ball',kind:'toy',name:'ボール',icon:'⚽',price:300},
- {id:'koi',kind:'toy',name:'こいのぼり',icon:'🎏',price:350},
- {id:'bear',kind:'toy',name:'くまのぬいぐるみ',icon:'🧸',price:400},
- {id:'lantern',kind:'toy',name:'ちょうちん',icon:'🏮',price:500},
- {id:'sofa',kind:'toy',name:'ソファ',icon:'🛋️',price:600}
+ {id:'mikan',kind:'food',name:'みかん',price:30,fill:15},
+ {id:'onigiri',kind:'food',name:'おにぎり',price:30,fill:20},
+ {id:'dango',kind:'food',name:'おだんご',price:40,fill:18},
+ {id:'sakana',kind:'food',name:'おさかな',price:50,fill:25},
+ {id:'niku',kind:'food',name:'おにく',price:60,fill:35},
+ {id:'nabe',kind:'food',name:'おなべ',price:80,fill:60},
+ {id:'karubi',kind:'food',name:'特上カルビ',price:100,fill:80},
+ {id:'ribbon',kind:'wear',name:'リボン',price:100},
+ {id:'scarf',kind:'wear',name:'スカーフ',price:150},
+ {id:'hat',kind:'wear',name:'ぼうし',price:300},
+ {id:'plant',kind:'toy',name:'かんようしょくぶつ',price:200,where:['floor','shelf']},
+ {id:'ball',kind:'toy',name:'ボール',price:300,where:['floor']},
+ {id:'koi',kind:'toy',name:'こいのぼり',price:350,where:['wall']},
+ {id:'bear',kind:'toy',name:'くまのぬいぐるみ',price:400,where:['floor','shelf']},
+ {id:'lantern',kind:'toy',name:'ちょうちん',price:500,where:['wall','shelf']},
+ {id:'sofa',kind:'toy',name:'ソファ',price:600,where:['floor']}
 ];
 const KIND_NAME = {food:'ごはん・おやつ',wear:'かざり（つける）',toy:'おもちゃ・かぐ（へやに飾る）'};
 const byId = id => ITEMS.find(i=>i.id===id);
+// 部屋の置き場所（x,y は部屋に対する%、左上が基準）
+const SLOT = {
+ wallL:{label:'壁・左',x:4,y:8,t:'wall'}, wallC:{label:'壁・中',x:44,y:6,t:'wall'}, wallR:{label:'壁・右',x:84,y:4,t:'wall'},
+ shelfL:{label:'棚・左',x:62,y:25,t:'shelf'}, shelfR:{label:'棚・右',x:78,y:25,t:'shelf'},
+ floorL:{label:'床・左',x:2,y:44,t:'floor'}, floorML:{label:'床・左中',x:26,y:50,t:'floor'}, floorMR:{label:'床・右中',x:52,y:50,t:'floor'}, floorR:{label:'床・右',x:84,y:46,t:'floor'}
+};
+const slotsFor = it => Object.keys(SLOT).filter(k=>it.where.includes(SLOT[k].t));
 
-const DEF = ()=>({days:{},points:0,bonus:0,inv:{},placed:[],worn:[],food:{v:60,t:Date.now()},room:-1,tierSeen:0,recent:[]});
+const DEF = () => ({days:{},points:0,bonus:0,inv:{},placed:{},worn:[],food:{v:60,t:Date.now()},room:-1,tierSeen:0,recent:[],outs:[],album:[],souv:{},lastLoc:null,dragon:{last:null,today:null,rolled:null,visits:0,photoDay:null}});
 let S = DEF();
-try{ const raw = localStorage.getItem(KEY); if(raw) S = Object.assign(DEF(), JSON.parse(raw)); }catch(e){}
+try{
+  const raw = localStorage.getItem(KEY);
+  if(raw) S = Object.assign(DEF(), JSON.parse(raw));
+}catch(e){}
+S.dragon = Object.assign(DEF().dragon, S.dragon||{});
+if(Array.isArray(S.placed)){ // 旧データの引き継ぎ
+  const arr = S.placed; S.placed = {};
+  arr.forEach(id=>{const it=byId(id); if(!it||!it.where)return; const k=slotsFor(it).find(k=>!S.placed[k]); if(k)S.placed[k]=id;});
+}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
-/* ---------- 計算 ---------- */
+/* ================= 計算 ================= */
 const pad = n => String(n).padStart(2,'0');
 const dstr = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today = () => dstr(new Date());
 const yesterday = () => { const d=new Date(); d.setDate(d.getDate()-1); return dstr(d); };
+const daysBetween = (a,b) => Math.round((new Date(b)-new Date(a))/86400000);
 const fmt = n => Number(n).toLocaleString('ja-JP');
-// 1万歩まで1,000歩10pt(=100歩1pt)、1万〜2万歩は1,000歩5pt、上限150pt
-const ptsFor = s => { s=Math.max(0,Math.min(s,20000)); return Math.floor(Math.min(s,10000)/100) + (s>10000?Math.floor((s-10000)/200):0); };
+// 1,000歩ごとに10pt。1万歩に達した日はさらに+100pt。計算は2万歩まで。
+const ptsFor = s => { s=Math.max(0,Math.min(s,20000)); return Math.floor(s/1000)*10 + (s>=10000?100:0); };
 const total = () => Object.values(S.days).reduce((a,d)=>a+d.steps,0) + S.bonus;
 const tierIdx = t => { let k=0; TIERS.forEach((x,i)=>{ if(t>=x.at) k=i; }); return k; };
 const hunger = () => Math.max(0, Math.min(100, Math.round(S.food.v - (Date.now()-S.food.t)/3600000*4)));
+const todaySteps = () => (S.days[today()]||{steps:0}).steps;
+const outsLeft = () => Math.max(0, Math.min(3, Math.floor(todaySteps()/2000)) - S.outs.filter(o=>o.date===today()).length);
+const dragonHere = () => S.dragon.today === today();
+const bandOf = h => h>=5&&h<10?'morning':h>=10&&h<16?'day':h>=16&&h<19?'evening':'night';
+const BAND_NAME = {morning:'朝',day:'昼',evening:'夕方',night:'夜'};
+const WX_NAME = {clear:'晴れ',cloud:'くもり',fog:'きり',rain:'雨',snow:'雪',storm:'雷雨'};
+const wxKind = c => c<=1?'clear':c<=3?'cloud':(c===45||c===48)?'fog':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'cloud';
 
-/* ---------- セリフ ---------- */
+/* ================= 観光地（座標はおおよそ） ================= */
+const SPOT_NOUN = {tower:'ミニチュア',temple:'おまもり',shrine:'おふだ',castle:'しゃちほこ',mountain:'ミニ旗',sea:'貝がら',bridge:'ミニ橋',town:'まんじゅう'};
+const SPOTS = [
+ ['東京タワー',35.6586,139.7454,'tower'],['東京スカイツリー',35.7101,139.8107,'tower'],['浅草寺',35.7148,139.7967,'temple'],
+ ['皇居',35.6852,139.7528,'castle'],['明治神宮',35.6764,139.6993,'shrine'],['渋谷スクランブル交差点',35.6595,139.7005,'town'],
+ ['上野公園',35.7146,139.7732,'town'],['横浜赤レンガ倉庫',35.4530,139.6435,'bridge'],['鎌倉大仏',35.3169,139.5359,'temple'],
+ ['江ノ島',35.2998,139.4807,'sea'],['箱根神社',35.2043,139.0248,'shrine'],['河口湖',35.5167,138.7547,'mountain'],
+ ['名古屋城',35.1856,136.8993,'castle'],['伊勢神宮 内宮',34.4550,136.7256,'shrine'],['清水寺',34.9949,135.7850,'temple'],
+ ['伏見稲荷大社',34.9671,135.7727,'shrine'],['金閣寺',35.0394,135.7292,'temple'],['嵐山 渡月橋',35.0094,135.6775,'bridge'],
+ ['大阪城',34.6873,135.5262,'castle'],['通天閣',34.6525,135.5063,'tower'],['道頓堀',34.6687,135.5013,'town'],
+ ['東大寺',34.6889,135.8398,'temple'],['姫路城',34.8394,134.6939,'castle'],['厳島神社',34.2959,132.3199,'shrine'],
+ ['首里城',26.2172,127.7197,'castle'],['札幌時計台',43.0627,141.3536,'tower'],['小樽運河',43.1970,141.0036,'bridge'],
+ ['函館山',41.7596,140.7040,'mountain'],['弘前城',40.6079,140.4640,'castle'],['松島',38.3680,141.0600,'sea'],
+ ['日光東照宮',36.7581,139.5988,'shrine'],['兼六園',36.5621,136.6628,'town'],['松本城',36.2386,137.9689,'castle'],
+ ['善光寺',36.6613,138.1876,'temple'],['熊本城',32.8063,130.7058,'castle'],['太宰府天満宮',33.5215,130.5348,'shrine'],
+ ['出雲大社',35.4017,132.6853,'shrine'],['倉敷美観地区',34.5963,133.7720,'bridge'],['高知城',33.5602,133.5312,'castle'],
+ ['道後温泉',33.8519,132.7863,'temple'],['白川郷',36.2578,136.9060,'town'],['天橋立',35.5700,135.1950,'sea'],['鳥取砂丘',35.5411,134.2290,'mountain']
+].map(a=>({name:a[0],lat:a[1],lon:a[2],type:a[3],noun:SPOT_NOUN[a[3]]}));
+const hav = (a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+function nearSpot(lat,lon){let best=null,bd=1e9;SPOTS.forEach(s=>{const d=hav(lat,lon,s.lat,s.lon);if(d<1.3&&d<bd){best=s;bd=d;}});return best;}
+
+/* ================= セリフ（俺・ッス口調） ================= */
 const L = {
- morning:['おはよう！きょうも いっしょに あるこうね','ふぁ…おはよう。おなか すいたなあ','おはよう！きのうは {yest}だったね'],
- day:['やあ！ぼく、まってたよ','おさんぽ、いってきた？','きょうは いい てんきかな？'],
- night:['こんばんは。きょうも おつかれさま','ねむくなってきちゃった…','あしたも あるこうね。おやすみ'],
- yest:['きのうは {y}歩 あるいたよ','きのう {y}歩だったね。すごい！'],
- mile:['もう {s}歩も あるいたよ！','{s}歩！ぼく、すごい？','あるくの たのしいね。{s}歩だよ！','いいかんじ！ いま {s}歩！'],
- goal:['1万歩いったー！ きょうは ごちそうがいいな！','やったー！ 1万歩！ ぼく、うれしい！'],
- zero:['きょうは まだ 0歩だよ。おさんぽ いこう？','あるきたいなあ…'],
- low:['きょうは {s}歩。もうちょっと あるこう！','{s}歩か。あしたは もっと いけるよ！'],
- hungry:['おなかが ぺこぺこ…','なにか たべたいな…ごはん まだかな？'],
- chat:['ぼく、トラだけど こわくないよ','しっぽは ないしょだよ','あのね、ぽかぽかするの すき','だっこは ちょっとだけね'],
- feed:['おいしい！ もぐもぐ…','わあ、{n}だ！ ありがとう！','もっとちょうだい…はい うそ。まんぞく！'],
- full:['もう おなかいっぱい…！'],
- wear:['わあ、かっこいい！ ずっと つけてていい？','にあう？ にあう？'],
- place:['いいかんじ！ ぼくの へや、すてき','ここに おくの？ たのしみ！'],
- buy:['わあ、{n}を かったの？ ありがとう！'],
- tier:['あたらしい称号だ！ 「{t}」になったよ！','すごいすごい！ 「{t}」だって！']
+ morning:['おはようッス！ 今日も 修行… じゃなくて さんぽ 行くッスよ！','ふあぁ…おはようッス。腹が へったッス…','おはようッス！ 昨日は {yest}だったッスね！','押忍！ 朝いちばんの あいさつッス！'],
+ day:['おっ、来たッスね！ 俺、待ってたッスよ！','散歩に 行きたい 気分ッス！','体を 動かしたいッス！ ちょっと 歩くッスか？'],
+ night:['おつかれッス！ 今日も よく 歩いたッスね','ねむく なってきたッス…','また 明日も 歩くッスよ。おやすみッス…'],
+ yest:['昨日は {y}歩 歩いたッスよ！','昨日 {y}歩だったッスね！ やるッス！'],
+ mile:['もう {s}歩も 歩いたッス！','{s}歩ッス！ 俺、いい感じじゃないッスか？','うおお、{s}歩！ 修行の 成果ッス！','今 {s}歩ッス！ この調子で 行くッスよ！'],
+ goal:['1万歩 いったッス！！ うおおお！ 今日は ごちそうッスよ！','やったッス！ 1万歩 達成ッス！ 俺、燃えてきたッス！'],
+ zero:['今日は まだ 0歩ッス。ちょっと 歩きに 行くッスか？','体が うずうずするッス…！'],
+ low:['今日は {s}歩ッス。もう ひと歩き 行くッスよ！','{s}歩ッスね。明日は もっと 行けるッス！'],
+ hungry:['腹ぺこッス…何か 食べたいッス…','ぐうう…腹が 鳴ったッス…ごはん まだッスか？'],
+ chat:['俺、トラだけど 怖くないッスよ！','しっぽは ちょっと くすぐったいッス','ぽかぽか するの、好きッス','かくれんぼなら 負けないッス！ …たぶん！'],
+ feed:['うまいッス！ もぐもぐ…','おお、{n}ッスね！ いただくッス！','もう ひと口 …はは、満足ッス！'],
+ full:['もう 腹いっぱいッス…！'],
+ wear:['おお、かっこいいッス！ ずっと 着けてていいッスか？','似合うッスか？ 似合うッスよね！'],
+ place:['いい感じッス！ 俺の 部屋、最高ッス','ここに 置くんスね！ 楽しみッス！'],
+ buy:['おお、{n}を 買ったんスか！ ありがとうッス！'],
+ tier:['新しい称号ッス！ 「{t}」に なったッス！ うおお！','すごいッス！ 「{t}」ッスよ！ 押忍！'],
+ wx_hot:['{t}℃…あっついッス！ 水が ほしいッス…','{t}℃ッスか。ばてないように 気を つけるッスよ！'],
+ wx_cold:['{t}℃…さむいッス！ スカーフが ほしいッス！','{t}℃ッス。あったかくして 歩くッスよ！'],
+ wx_cool:['{t}℃ッス。歩くのに ちょうどいい 気温ッス！'],
+ wx_rain:['雨ッスね。ぬれないように 気を つけるッス！','雨の 音も 嫌いじゃないッス。足元に 注意ッス！'],
+ wx_snow:['雪ッス！ うおお、テンション 上がるッス！','雪の中の 修行ッス…！ ってのは 冗談ッス、すべるから 気を つけるッス！'],
+ wx_clear:['晴れッスね！ 絶好の さんぽ日和ッス！','いい 天気ッス！ 外に 出たくなるッス！'],
+ wx_cloud:['くもりッスね。でも 歩くには いい 感じッス！'],
+ wx_fog:['きりが 深いッス。忍者みたいで ちょっと 好きッス！'],
+ wx_storm:['かみなりッス…！ き、今日は 家で 待機ッス！'],
+ place_line:['{p}の あたりッスね。この辺り、はじめてかも！','今 {p}の 近くッス！'],
+ outgo:['よし、行ってくるッス！','出発ッス！ 押忍！'],
+ back:['ただいまッス！ {p}は {w}で {t}℃だったッス。{adv}','帰ったッス！ {p}は {w}、{t}℃ッス。{adv}'],
+ back_nowx:['ただいまッス！ 今日は ひみつの さんぽッス！','帰ったッス！ いい 運動に なったッス！'],
+ spot:['うおお、{s}ッス！ ここで 写真 撮ったッスよ！','{s}に 行ってきたッス！ 一度 来てみたかったんスよ！'],
+ souv:['これ、拾ってきたッス！ 「{n}」ッスよ！','おみやげッス！ 「{n}」、見つけたッス！'],
+ dragon_in:['あっ、龍さん！ 来てくれたんスか！ 押忍！','うおお！ 龍さんッス！ いらっしゃいッス！']
+};
+const LD = {
+ arrive:['…邪魔するぞ。','来てやったぞ。変わりないか。'],
+ room:['ふむ…悪くない部屋だ。','よく片付いている。居心地がいい。'],
+ item:['{i}か。いい趣味だな。','あの{i}は、なかなか目を引く。'],
+ wear:['その{i}、悪くない。','{i}を着けているのか。似合っているぞ。'],
+ steps:['今日は {s}歩か。やるじゃないか。','{s}歩…ほう。修行は怠っていないようだな。'],
+ title:['「{t}」か。名に恥じぬよう励め。'],
+ photo:['写真か。…いいだろう、並んでやる。'],
+ hungry:['腹が鳴っているぞ。何か食わせてやれ。']
 };
 function pick(cat, vars){
-  vars = vars || {};
-  const list = L[cat];
-  const fresh = list.filter(x => !S.recent.includes(x));
-  const base = (fresh.length ? fresh : list);
+  vars = vars||{};
+  const list = (cat in L ? L : LD)[cat];
+  const fresh = list.filter(x=>!S.recent.includes(x));
+  const base = fresh.length?fresh:list;
   const line = base[Math.floor(Math.random()*base.length)];
-  S.recent.push(line); if(S.recent.length>10) S.recent.shift();
-  return line.replace(/\{(\w+)\}/g, (_,k)=> vars[k]!==undefined ? vars[k] : '');
+  S.recent.push(line); if(S.recent.length>12) S.recent.shift();
+  return line.replace(/\{(\w+)\}/g,(_,k)=>vars[k]!==undefined?vars[k]:'');
 }
-let talkTimer = null;
-function say(text, expr, ms){
-  $('#bubble').textContent = text;
-  draw(expr);
-  clearTimeout(talkTimer);
-  talkTimer = setTimeout(()=>draw('normal'), ms||3500);
-}
-function toast(t){
-  const el = $('#toast'); el.textContent = t; el.style.display = 'block';
-  clearTimeout(toast.t); toast.t = setTimeout(()=>el.style.display='none', 2600);
+function tempAdvice(t){return t>=30?'水分を とるッスよ！':t>=24?'ちょっと 暑いッスね。':t>=15?'ちょうどいい 気温ッス！':t>=8?'うす着だと さむいッスよ。':'あったかくして 歩くッスよ！';}
+function wxLine(w){
+  if(!w)return null;
+  const k=w.kind;
+  if(k==='rain'||k==='snow'||k==='storm'||k==='fog'||Math.random()<.4) return pick('wx_'+k,{t:w.temp});
+  if(w.temp>=28)return pick('wx_hot',{t:w.temp});
+  if(w.temp<=8)return pick('wx_cold',{t:w.temp});
+  return pick(Math.random()<.5?'wx_'+k:'wx_cool',{t:w.temp});
 }
 
-/* ---------- 操作 ---------- */
-function applySteps(date, steps){
-  steps = Math.max(0, Math.min(200000, Math.floor(steps)));
-  const before = S.days[date] || {steps:0, awarded:0};
-  const t0 = total();
-  const awarded = Math.max(before.awarded, ptsFor(steps));
-  S.points += awarded - before.awarded;
-  S.days[date] = {steps, awarded};
+/* ================= 天気・位置 ================= */
+let W = null; // {temp,kind,place,ts}
+async function fetchJSON(url,ms=8000){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error(r.status);return await r.json();}finally{clearTimeout(t);}}
+const getPos = () => new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('nogeo'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),e=>rej(e),{enableHighAccuracy:false,timeout:9000,maximumAge:600000});});
+async function getWeather(lat,lon){const j=await fetchJSON('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(2)+'&longitude='+lon.toFixed(2)+'&current_weather=true&timezone=auto');const w=j.current_weather;return {temp:Math.round(w.temperature),kind:wxKind(w.weathercode)};}
+async function getPlace(lat,lon){const j=await fetchJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat.toFixed(2)+'&longitude='+lon.toFixed(2)+'&localityLanguage=ja');return (j.city||j.locality||j.principalSubdivision||'').trim();}
+async function weatherFromCache(){
+  const L0=S.lastLoc; if(!L0||Date.now()-L0.ts>3*86400000)return;
+  try{const w=await getWeather(L0.lat,L0.lon);W=Object.assign(w,{place:L0.place||'',ts:Date.now()});}catch(e){}
+}
+
+/* ================= 背景（部屋・おでかけ先） ================= */
+const bg = G($('#bg'));
+function sky(g,x0,y0,w,h,band,wx){
+  let base={morning:'#ffcf9e',day:'#8fd3ff',evening:'#ff9a6b',night:'#1d2150'}[band];
+  if(band==='day'||band==='morning'){if(wx==='cloud')base='#b8c8d8';if(wx==='rain'||wx==='storm')base='#7e8fa3';if(wx==='snow')base='#dfe8f0';if(wx==='fog')base='#cfd3d6';}
+  else if(wx!=='clear'){base=band==='evening'?'#c78a7a':'#2a2f55';}
+  g.rect(x0,y0,w,h,base);
+  const sx=x0+Math.round(w*.72),sy=y0+Math.round(h*(band==='evening'?.62:.28));
+  if(wx==='clear'){
+    if(band==='night'){g.ell(sx,sy,3,3,'#fff6cf');for(let i=0;i<7;i++)g.px(x0+3+(i*53)%Math.max(4,w-6),y0+2+(i*29)%Math.max(3,h-6),'#fff');}
+    else g.ell(sx,sy,Math.max(3,h/7),Math.max(3,h/7),band==='evening'?'#ff7a3a':'#ffe46b');
+  }
+  if(wx==='cloud'||wx==='rain'||wx==='storm'||wx==='snow'){
+    const cc=wx==='rain'||wx==='storm'?'#9aa8b8':'#f2f5f8';
+    [[.25,.25],[.6,.4]].forEach(([a,b])=>{const cx=x0+w*a,cy=y0+h*b;g.ell(cx,cy,5,2.4,cc);g.ell(cx+3,cy-1.5,3.5,2.2,cc);g.ell(cx-3,cy-.5,3,2,cc);});
+  }
+  if(wx==='rain'||wx==='storm'){for(let i=0;i<22;i++){const rx=x0+(i*37)%w,ry=y0+(i*23)%h;g.px(rx,ry,'#d6ecff');g.px(rx-1,ry+1,'#d6ecff');}}
+  if(wx==='snow'){for(let i=0;i<24;i++)g.px(x0+(i*41)%w,y0+(i*19)%h,'#fff');}
+  if(wx==='fog'){g.rect(x0,y0+Math.round(h*.45),w,Math.round(h*.3),'rgba(255,255,255,.35)');}
+}
+const curBand = () => bandOf(new Date().getHours());
+let stageMode = 'room';
+function drawRoom(){
+  const ti=tierIdx(total()), roomI=S.room>=0&&S.room<=ti?S.room:ti, R=TIERS[roomI];
+  const g=bg; g.x.clearRect(0,0,130,100);
+  g.rect(0,0,130,62,R.wall); g.rect(0,48,130,14,'rgba(0,0,0,.08)'); g.rect(0,60,130,2,'rgba(0,0,0,.3)');
+  g.rect(0,62,130,38,R.floor);
+  for(let y=62;y<100;y+=8)g.rect(0,y,130,1,'rgba(0,0,0,.12)');
+  for(let y=62,r=0;y<100;y+=8,r++)for(let x=(r%2)*14;x<130;x+=28)g.rect(x,y,1,8,'rgba(0,0,0,.1)');
+  g.ell(65,86,26,6,R.rug); g.ell(65,86,22,4.2,'rgba(255,255,255,.18)');
+  // 窓
+  const wx=W?W.kind:'clear';
+  g.rect(24,9,28,28,'#6a4a2a'); sky(g,26,11,24,24,curBand(),wx); g.rect(37,11,2,24,'#6a4a2a'); g.rect(26,22,24,2,'#6a4a2a');
+  // 棚
+  g.rect(76,41,50,3,'#8a5a2b'); g.rect(76,44,3,5,'#6a4a2a'); g.rect(122,44,3,5,'#6a4a2a');
+}
+function drawOutdoor(band,wx,temp){
+  const g=bg; g.x.clearRect(0,0,130,100);
+  sky(g,0,0,130,66,band,wx);
+  g.ell(25,66,34,9,band==='night'?'#233a4a':'#6fae6a'); g.ell(100,68,38,10,band==='night'?'#1f3342':'#5a9a5a');
+  const snow=wx==='snow'||(temp!==undefined&&temp<=0);
+  g.rect(0,66,130,34,snow?'#f0f4f8':band==='night'?'#2f5a3a':'#6aa84f');
+  g.ell(65,92,70,5,snow?'#dde6ee':'#cdb38a');
+  for(let i=0;i<10;i++)g.px((i*43)%130,70+(i*17)%26,snow?'#fff':'#4f9040');
+}
+
+/* ================= 小虎の動き ================= */
+const tcv = $('#tiger'), dcv = $('#dragon'), zzz = $('#zzz'), roomEl = $('#room');
+const T = {x:30,dir:1,pose:'front',frame:0,expr:'normal',moving:false,busy:false,timer:null,exprTimer:null};
+function paint(){
+  const spr=tigerSprite(T.pose,T.pose==='side'?T.frame:0,T.pose==='sleep'?'normal':T.expr);
+  const x=tcv.getContext('2d'); x.clearRect(0,0,32,32); x.drawImage(spr,0,0);
+  tcv.style.transform=(T.pose==='side'&&T.dir<0)?'scaleX(-1)':'';
+  const here=stageMode==='room'&&T.pose==='sleep';
+  zzz.style.display=here?'block':'none';
+  if(here){zzz.style.left=(T.x+6)+'%';zzz.style.bottom='38%';}
+}
+function paintDragon(expr){
+  const x=dcv.getContext('2d'); x.clearRect(0,0,32,32); x.drawImage(dragonSprite(expr||'normal'),0,0);
+}
+function setX(x,ms){tcv.style.transition=ms?`left ${ms}ms linear`:'none';tcv.style.left=x+'%';T.x=x;}
+async function moveTo(x,ms){
+  T.dir=x>=T.x?1:-1; T.pose='side'; T.moving=true; paint();
+  setX(x,ms);
+  await wait(ms); T.moving=false;
+}
+function setExpr(e,ms){
+  clearTimeout(T.exprTimer); T.expr=e; paint();
+  if(e!=='normal')T.exprTimer=setTimeout(()=>{T.expr='normal';paint();},ms||3000);
+}
+function say(text,expr,ms,who){
+  const b=$('#bubble'); b.textContent=text; b.classList.toggle('dragon',who==='dragon');
+  if(who==='dragon'){paintDragon('happy');setTimeout(()=>paintDragon('normal'),2500);}
+  else if(T.pose==='sleep'){T.pose='front';paint();}
+  if(who!=='dragon')setExpr(expr||'normal',ms||3500);
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2800);}
+async function idleAct(){
+  const hr=new Date().getHours(), r=Math.random();
+  if(T.pose==='sleep'){ if(r<.35){T.pose='front';paint();} return; }
+  if(((hr>=23||hr<5)&&r<.35)||r<.06){T.pose='sleep';paint();return;}
+  const maxX=dragonHere()?22:59;
+  if(r<.6){const nx=Math.random()*maxX;await moveTo(nx,Math.abs(nx-T.x)*120+500);T.pose='front';paint();}
+  else if(r<.78){T.pose='back';paint();await wait(2500);T.pose='front';paint();}
+}
+function schedule(){
+  clearTimeout(T.timer);
+  T.timer=setTimeout(async()=>{if(!T.busy&&stageMode==='room'&&!document.hidden){try{await idleAct();}catch(e){}}schedule();},3500+Math.random()*4000);
+}
+setInterval(()=>{if(T.moving){T.frame=T.frame?0:1;paint();}},200);
+setInterval(()=>{if(!document.hidden&&T.pose==='front'&&T.expr==='normal'&&!T.busy){T.expr='blink';paint();setTimeout(()=>{if(T.expr==='blink'){T.expr='normal';paint();}},140);}},4200);
+
+/* ================= 部屋の中のもの ================= */
+function renderRoomItems(){
+  const box=$('#items'); box.innerHTML='';
+  if(stageMode!=='room')return;
+  Object.entries(S.placed).forEach(([k,id])=>{
+    const s=SLOT[k]; if(!s||!byId(id))return;
+    const c=iconEl(id); c.className='it'; c.style.left=s.x+'%'; c.style.top=s.y+'%'; box.appendChild(c);
+  });
+  dcv.style.display=(dragonHere()&&stageMode==='room')?'block':'none';
+}
+function setStage(mode){
+  stageMode=mode;
+  if(mode==='room')drawRoom();
+  renderRoomItems();
+  $('#outLabel').style.display=mode==='out'?'block':'none';
+  paint();
+}
+
+/* ================= 歩数・ポイント ================= */
+function applySteps(date,steps){
+  steps=Math.max(0,Math.min(200000,Math.floor(steps)));
+  const before=S.days[date]||{steps:0,awarded:0};
+  const t0=total();
+  const awarded=Math.max(before.awarded,ptsFor(steps));
+  S.points+=awarded-before.awarded;
+  S.days[date]={steps,awarded};
   checkTier(t0);
+  let dragonCame=false;
+  if(date===today())dragonCame=rollDragon(steps);
   save();
-  return {before:before.steps, gain:awarded - before.awarded};
+  return {before:before.steps,gain:awarded-before.awarded,dragonCame};
 }
-function checkTier(t0){
-  const now = tierIdx(total());
-  if(now > S.tierSeen){
-    S.tierSeen = now;
-    S.room = -1;
-    const T = TIERS[now];
-    toast('🎉 称号「'+T.title+'」／ 新しい部屋「'+T.room+'」');
-    setTimeout(()=>say(pick('tier',{t:T.title}),'happy',5000), 300);
+function checkTier(){
+  const now=tierIdx(total());
+  if(now>S.tierSeen){
+    S.tierSeen=now; S.room=-1;
+    const Tr=TIERS[now];
+    toast('🎉 称号「'+Tr.title+'」／ 新しい部屋「'+Tr.room+'」');
+    setTimeout(()=>{say(pick('tier',{t:Tr.title}),'happy',5000);},400);
   }
 }
-function recordSteps(date, n){
-  const r = applySteps(date, n);
-  const isToday = date === today();
-  if(isToday && Math.floor(n/1000) > Math.floor(r.before/1000)){
-    if(r.before < 10000 && n >= 10000) say(pick('goal'),'happy',5000);
-    else say(pick('mile',{s:fmt(n)}),'happy');
-  } else if(r.gain > 0){
-    toast('⭐ +'+r.gain+'pt');
-  } else {
-    toast('歩数を更新しました');
-  }
+function rollDragon(steps){
+  const D=S.dragon,t=today();
+  if(D.rolled===t||D.today===t||steps<5000)return false;
+  D.rolled=t;
+  const since=D.last?daysBetween(D.last,t):99;
+  if(since>=14||Math.random()<.25){D.today=t;D.last=t;D.visits++;return true;}
+  return false;
+}
+function dragonArrives(){
+  toast('🐉 龍が遊びに来ました！');
+  if(T.x>22){T.pose='front';setX(10,600);}
   render();
+  setTimeout(()=>say(pick('dragon_in'),'happy',4000),700);
+  setTimeout(()=>say(pick('arrive'),'normal',3000,'dragon'),4800);
 }
+function recordSteps(date,n){
+  const r=applySteps(date,n);
+  const isToday=date===today();
+  if(isToday&&Math.floor(n/1000)>Math.floor(r.before/1000)){
+    if(r.before<10000&&n>=10000)say(pick('goal'),'happy',5000);
+    else say(pick('mile',{s:fmt(n)}),'happy');
+  }else if(r.gain>0)toast('⭐ +'+r.gain+'pt');
+  else toast('歩数を更新しました');
+  if(isToday&&r.before<2000&&n>=2000)toast('おでかけが できるように なりました！');
+  render();
+  if(r.dragonCame)dragonArrives();
+}
+
+/* ================= ショップ・もちもの ================= */
 function buy(id){
-  const it = byId(id);
-  if(S.points < it.price) return;
-  if(it.kind!=='food' && S.inv[id]) return;
-  S.points -= it.price;
-  S.inv[id] = (S.inv[id]||0) + 1;
-  save(); render();
-  say(pick('buy',{n:it.name}),'happy');
+  const it=byId(id); if(S.points<it.price)return;
+  if(it.kind!=='food'&&S.inv[id])return;
+  S.points-=it.price; S.inv[id]=(S.inv[id]||0)+1;
+  save(); render(); say(pick('buy',{n:it.name}),'happy');
 }
 function feed(id){
-  const it = byId(id);
-  if(!S.inv[id]) return;
-  if(hunger() >= 100){ say(pick('full'),'wow'); return; }
-  S.inv[id]--;
-  S.food = {v:Math.min(100, hunger()+it.fill), t:Date.now()};
-  save(); render();
-  say(pick('feed',{n:it.name}),'eat',3000);
+  const it=byId(id); if(!S.inv[id])return;
+  if(hunger()>=100){say(pick('full'),'wow');return;}
+  S.inv[id]--; S.food={v:Math.min(100,hunger()+it.fill),t:Date.now()};
+  save(); render(); say(pick('feed',{n:it.name}),'eat',3000);
 }
 function toggleWear(id){
-  const i = S.worn.indexOf(id);
-  if(i>=0) S.worn.splice(i,1); else { S.worn.push(id); }
-  save(); render();
-  if(i<0) say(pick('wear'),'happy');
+  const i=S.worn.indexOf(id);
+  if(i>=0)S.worn.splice(i,1); else S.worn.push(id);
+  save(); render(); if(i<0)say(pick('wear'),'happy');
 }
-function togglePlace(id){
-  const i = S.placed.indexOf(id);
-  if(i>=0) S.placed.splice(i,1);
-  else { if(S.placed.length>=6){ toast('へやには6個まで飾れます'); return; } S.placed.push(id); say(pick('place'),'happy'); }
-  save(); render();
+const slotOf = id => Object.keys(S.placed).find(k=>S.placed[k]===id);
+let pickFor=null;
+function placeAt(id,k){
+  const old=slotOf(id); if(old)delete S.placed[old];
+  S.placed[k]=id; pickFor=null; save(); render(); say(pick('place'),'happy');
 }
+function unplace(id){const k=slotOf(id);if(k)delete S.placed[k];pickFor=null;save();render();}
 function tapTiger(){
-  const s = (S.days[today()]||{steps:0}).steps;
-  let line, expr='normal';
-  if(hunger() < 30){ line = pick('hungry'); expr='wow'; }
-  else if(s === 0) line = pick('zero');
-  else if(s < 3000) line = pick('low',{s:fmt(s)});
-  else if(s >= 10000){ line = pick('goal'); expr='happy'; }
-  else { line = pick(Math.random()<.5?'mile':'chat',{s:fmt(s)}); expr='happy'; }
-  say(line, expr);
+  const s=todaySteps(); let line,expr='normal';
+  if(hunger()<30){line=pick('hungry');expr='wow';}
+  else if(W&&Math.random()<.35){line=wxLine(W);expr='happy';}
+  else if(s===0)line=pick('zero');
+  else if(s<3000)line=pick('low',{s:fmt(s)});
+  else if(s>=10000){line=pick('goal');expr='happy';}
+  else{line=pick(Math.random()<.5?'mile':'chat',{s:fmt(s)});expr='happy';}
+  say(line,expr);
+}
+function tapDragon(){
+  const Q=[];
+  const ids=Object.values(S.placed);
+  Q.push(()=>pick('room'));
+  if(ids.length)Q.push(()=>pick('item',{i:byId(ids[Math.floor(Math.random()*ids.length)]).name}));
+  if(S.worn.length)Q.push(()=>pick('wear',{i:byId(S.worn[Math.floor(Math.random()*S.worn.length)]).name}));
+  if(todaySteps()>0)Q.push(()=>pick('steps',{s:fmt(todaySteps())}));
+  Q.push(()=>pick('title',{t:TIERS[tierIdx(total())].title}));
+  if(hunger()<30)Q.push(()=>pick('hungry'));
+  say(Q[Math.floor(Math.random()*Q.length)](),'normal',4500,'dragon');
 }
 function greet(){
-  const h = new Date().getHours();
-  const y = S.days[yesterday()];
+  const h=new Date().getHours(),y=S.days[yesterday()];
   let line;
-  if(y && Math.random()<.5) line = pick('yest',{y:fmt(y.steps)});
-  else if(h<11) line = pick('morning',{yest: y? fmt(y.steps)+'歩':'わからない'});
-  else if(h<18) line = pick('day');
-  else line = pick('night');
-  if(line.includes('歩だったね。') && !y) line = pick('day');
-  say(line, h>=22||h<5 ? 'sleep':'normal', 6000);
+  if(W&&Math.random()<.55)line=wxLine(W);
+  else if(y&&Math.random()<.5)line=pick('yest',{y:fmt(y.steps)});
+  else if(h<11)line=pick('morning',{yest:y?fmt(y.steps)+'歩':'わからない'});
+  else if(h<18)line=pick('day');
+  else line=pick('night');
+  if(!y&&line.includes('昨日は ')&&line.includes('だった'))line=pick('day');
+  say(line,(h>=22||h<5)?'blink':'normal',6000);
 }
 
-/* ---------- 表示 ---------- */
-function render(){
-  const t = total(), ti = tierIdx(t);
-  const roomI = S.room>=0 && S.room<=ti ? S.room : ti;
-  const T = TIERS[ti], R = TIERS[roomI];
-  const td = S.days[today()] || {steps:0, awarded:0};
-  $('#titleName').textContent = T.title;
-  $('#roomName').textContent = R.room;
-  $('#pts').textContent = fmt(S.points);
-  $('#wall').style.background = R.wall;
-  $('#floor').style.background = R.floor;
-  $('#deco').textContent = R.deco;
-  $('#slots').innerHTML = S.placed.map(id=>'<span data-place="'+id+'">'+byId(id).icon+'</span>').join('');
-  const h = hunger();
-  $('#hungerBar').style.width = h+'%'; $('#hungerNum').textContent = h;
-  draw();
+/* ================= 写真 ================= */
+const SCENE = {
+ tower:g=>{for(let y=6;y<=43;y++){const h=2+(y-6)*.33;g.rect(54-h,y,2*h,1,(Math.floor(y/5)%2)?'#f5f5f5':'#e0412f');}g.rect(54,1,1,6,'#999');},
+ temple:g=>{[[22,44],[19,37],[16,30],[13,23],[10,16]].forEach(([w,y])=>{g.rect(54-(w-4)/2,y-5,w-4,5,'#c94a3a');g.rect(54-w/2,y-7,w,2,'#3a3a44');});g.rect(54,4,1,6,'#999');},
+ shrine:g=>{g.rect(42,20,3,24,'#e0412f');g.rect(63,20,3,24,'#e0412f');g.rect(38,17,32,3,'#e0412f');g.rect(41,23,26,2,'#e0412f');g.rect(38,15,32,2,'#2a2a2a');},
+ castle:g=>{g.rect(34,38,40,6,'#8a8a96');g.rect(40,26,28,12,'#f5f5f5');[45,52,59].forEach(x=>g.px(x,31,'#333'));g.rect(37,23,34,3,'#3a4a5a');g.rect(45,15,18,8,'#f5f5f5');g.rect(42,12,24,3,'#3a4a5a');g.rect(49,7,10,5,'#f5f5f5');g.rect(47,5,14,2,'#3a4a5a');},
+ mountain:g=>{for(let y=8;y<=43;y++){const h=(y-8)*.85;g.rect(54-h,y,2*h,1,y<18+(y%3)?'#ffffff':'#566aa8');}},
+ sea:g=>{g.rect(0,30,80,14,'#3f8fd4');for(let i=0;i<9;i++)g.rect(4+i*9,33+(i%3)*3,4,1,'#9fd0f5');g.ell(66,30,9,4,'#2f6a4a');},
+ bridge:g=>{g.rect(0,40,80,4,'#3f8fd4');g.rect(30,33,50,3,'#8a5a2b');g.rect(30,30,50,1,'#6a4a2a');[40,56,72].forEach(x=>{g.rect(x,36,3,8,'#6a4a2a');g.rect(x,30,1,3,'#6a4a2a');});},
+ town:g=>{for(let i=0;i<5;i++){const x=30+i*10,hg=8+(i*5)%6;g.rect(x,44-hg,9,hg,i%2?'#e8d5b0':'#d9b98a');g.rect(x-1,44-hg-2,11,2,'#6a4a3a');g.px(x+3,44-hg+3,'#7ab8e0');}},
+ room:g=>{g.rect(0,0,80,40,'#f2d9a8');g.rect(0,40,80,16,'#c58a52');g.rect(0,38,80,2,'rgba(0,0,0,.25)');g.rect(54,6,22,20,'#6a4a2a');g.rect(56,8,18,16,'#8fd3ff');g.rect(64,8,2,16,'#6a4a2a');g.ell(20,50,16,3,'#e0412f');}
+};
+function makePhoto(rec){
+  const g=mk(80,56);
+  if(rec.type==='room'){SCENE.room(g);}
+  else{
+    sky(g,0,0,80,44,rec.band,rec.wx);
+    const snow=rec.wx==='snow';
+    g.rect(0,44,80,12,snow?'#f0f4f8':rec.type==='sea'?'#e8d9a8':'#6aa84f');
+    (SCENE[rec.type]||SCENE.town)(g);
+  }
+  const worn=S.worn;
+  const mkT=()=>{const key='photo';return tigerSpriteFor('front','happy',worn);};
+  const tx=rec.dragon?5:24;
+  g.x.drawImage(tigerSpriteFor('front','happy',worn),tx,24);
+  if(rec.dragon)g.x.drawImage(dragonSprite('happy'),42,22);
+  return g.c;
+}
+function tigerSpriteFor(pose,expr,worn){const keep=S.worn;S.worn=worn;const c=tigerSprite(pose,0,expr);S.worn=keep;return c;}
+function photoEl(rec){
+  const wrap=document.createElement('div'); wrap.className='photo';
+  const c=document.createElement('canvas'); c.width=80;c.height=56; c.getContext('2d').drawImage(makePhoto(rec),0,0);
+  const cap=document.createElement('div'); cap.className='cap';
+  const d=new Date(rec.ts);
+  cap.innerHTML='<span>'+esc(rec.label)+'</span><span class="muted">'+(d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes())+'</span>';
+  wrap.appendChild(c); wrap.appendChild(cap); return wrap;
+}
+function takeDragonPhoto(){
+  if(!dragonHere())return;
+  S.album.unshift({ts:Date.now(),type:'room',label:'龍と いっしょに',dragon:true,band:curBand(),wx:W?W.kind:'clear'});
+  S.dragon.photoDay=today(); save();
+  say(pick('photo'),'normal',3500,'dragon');
+  setTimeout(()=>say('撮れたッス！ アルバムに 入れたッスよ！','happy',3500),3800);
+  toast('📷 写真をアルバムに保存しました'); render();
+}
 
-  $('#todaySteps').textContent = fmt(td.steps);
-  $('#todayInfo').textContent = '今日のポイント '+td.awarded+'pt ／ 累計 '+fmt(t)+'歩';
-  $('#goalBar').style.width = Math.min(100, td.steps/100)+'%';
-  $('#goalText').textContent = td.steps>=10000 ? '1万歩達成！' : '1万歩まであと '+fmt(10000-td.steps)+'歩';
-  if(ti < TIERS.length-1){
-    const N = TIERS[ti+1];
-    $('#nextTier').textContent = '「'+N.title+'」まで あと '+fmt(N.at-t)+'歩';
-    $('#tierBar').style.width = Math.max(0,Math.min(100,(t-T.at)/(N.at-T.at)*100))+'%';
-  } else { $('#nextTier').textContent = '最高の称号です！'; $('#tierBar').style.width='100%'; }
+/* ================= おでかけ ================= */
+const OUT = {busy:false};
+function souvenirFor(spot,wx,band){
+  if(spot)return spot.name+'の'+spot.noun;
+  const pool={clear:['きれいな石','つやつやの どんぐり','さわやかな 草の葉'],cloud:['まるい 小石','ふわふわの 綿毛'],rain:['しずくの かたちの 葉っぱ','かたつむりの から'],snow:['こおった 小さな 氷','まっしろな 羽根'],fog:['しっとりした 苔'],storm:['ぴかぴかの 石'],none:['道ばたの 小さな 花','ふしぎな かたちの 枝']};
+  const l=pool[wx]||pool.none; return l[Math.floor(Math.random()*l.length)];
+}
+async function goOut(){
+  if(OUT.busy||T.busy||outsLeft()<=0)return;
+  OUT.busy=true;T.busy=true; render();
+  say(pick('outgo'),'happy',2500);
+  await wait(900);
+  // 出発：家を出て屋外の景色へ
+  setStage('out'); drawOutdoor(curBand(),W?W.kind:'clear',W?W.temp:undefined);
+  $('#outLabel').textContent='おでかけ中…';
+  setX(-45,0); T.pose='side'; T.dir=1; paint();
+  await moveTo(105,1800);
+  // 位置と天気
+  const rec={ts:Date.now(),date:today(),band:curBand()};
+  let pos=null;
+  try{pos=await getPos();}catch(e){}
+  if(pos){
+    S.lastLoc={lat:pos.lat,lon:pos.lon,ts:Date.now(),place:''};
+    const [w,p]=await Promise.allSettled([getWeather(pos.lat,pos.lon),getPlace(pos.lat,pos.lon)]);
+    if(w.status==='fulfilled'){rec.temp=w.value.temp;rec.wx=w.value.kind;}
+    if(p.status==='fulfilled'&&p.value){rec.place=p.value;S.lastLoc.place=p.value;}
+    rec.spot=nearSpot(pos.lat,pos.lon)||null;
+  }
+  const wxKindNow=rec.wx||'clear';
+  if(rec.wx)W={temp:rec.temp,kind:rec.wx,place:rec.place||'',ts:Date.now()};
+  const spot=rec.spot;
+  const place=spot?spot.name:(rec.place||'ひみつの場所');
+  // 帰ってくる
+  drawOutdoor(rec.band,wxKindNow,rec.temp);
+  $('#outLabel').textContent=place;
+  setX(-45,0); await wait(50);
+  await moveTo(dragonHere()?10:28,1700);
+  T.pose='front';paint();
+  // 記録
+  const sv=souvenirFor(spot,rec.wx||'none',rec.band);
+  const entry={ts:rec.ts,date:rec.date,band:rec.band,place,temp:rec.temp,wx:rec.wx,spot:spot?spot.name:null,souv:sv};
+  S.outs.unshift(entry);
+  if(S.outs.length>60)S.outs.length=60;
+  S.souv[sv]=S.souv[sv]||{n:0,spot:!!spot}; S.souv[sv].n++;
+  if(spot){S.album.unshift({ts:rec.ts,type:spot.type,label:spot.name,dragon:dragonHere(),band:rec.band,wx:wxKindNow});}
+  save();
+  // セリフ
+  let line;
+  if(rec.wx)line=pick('back',{p:place,w:WX_NAME[rec.wx],t:rec.temp,adv:tempAdvice(rec.temp)});
+  else line=pick('back_nowx');
+  say(line,'happy',5000);
+  await wait(5200);
+  if(spot){say(pick('spot',{s:spot.name}),'happy',4500);await wait(4700);}
+  say(pick('souv',{n:sv}),'happy',4500);
+  await wait(3000);
+  OUT.busy=false;T.busy=false;
+  setStage('room');
+  setX(dragonHere()?10:28,0); T.pose='front';paint();
+  render();
+  if(dragonHere()&&spot)toast('📷 龍と いっしょの写真が撮れました');
+  else if(spot)toast('📷 写真がアルバムに入りました');
+}
+
+/* ================= 表示 ================= */
+function render(){
+  const t=total(),ti=tierIdx(t);
+  const roomI=S.room>=0&&S.room<=ti?S.room:ti;
+  const Tr=TIERS[ti],R=TIERS[roomI];
+  const td=S.days[today()]||{steps:0,awarded:0};
+  $('#titleName').textContent=Tr.title; $('#roomName').textContent=R.room;
+  $('#pts').textContent=fmt(S.points);
+  if(stageMode==='room'){drawRoom();renderRoomItems();}
+  const h=hunger(); $('#hungerBar').style.width=h+'%'; $('#hungerNum').textContent=h;
+  paint(); paintDragon('normal');
+  $('#dragonCard').style.display=dragonHere()?'block':'none';
+  $('#dragonPhotoBtn').disabled=S.dragon.photoDay===today();
+  $('#dragonPhotoBtn').textContent=S.dragon.photoDay===today()?'きょうは 撮影ずみ':'龍と写真を撮る';
+
+  $('#todaySteps').textContent=fmt(td.steps);
+  $('#todayInfo').textContent='今日のポイント '+td.awarded+'pt ／ 累計 '+fmt(t)+'歩';
+  $('#goalBar').style.width=Math.min(100,td.steps/100)+'%';
+  $('#goalText').textContent=td.steps>=10000?'1万歩達成！':'1万歩まであと '+fmt(10000-td.steps)+'歩';
+  if(ti<TIERS.length-1){const N=TIERS[ti+1];$('#nextTier').textContent='「'+N.title+'」まで あと '+fmt(N.at-t)+'歩';$('#tierBar').style.width=Math.max(0,Math.min(100,(t-Tr.at)/(N.at-Tr.at)*100))+'%';}
+  else{$('#nextTier').textContent='最高の称号です！';$('#tierBar').style.width='100%';}
+
+  // おでかけカード
+  const left=outsLeft();
+  $('#outInfo').textContent=td.steps<2000?'2,000歩でおでかけできます（あと '+fmt(2000-td.steps)+'歩）。2,000歩ごとに1回、1日3回まで。':'きょうは あと '+left+'回 おでかけできます。';
+  $('#outBtn').disabled=left<=0||OUT.busy;
+  $('#outBtn').textContent=OUT.busy?'おでかけ中…':'小虎をおでかけさせる';
+  const lo=S.outs[0];
+  $('#lastOut').innerHTML=lo?'<div class="wx"><div><b>'+esc(lo.place)+'</b><br><span class="muted">'+BAND_NAME[lo.band]+(lo.wx?'　'+WX_NAME[lo.wx]+' '+lo.temp+'℃':'')+'　おみやげ：'+esc(lo.souv)+'</span></div></div>':'';
 
   // ショップ
   let html='';
   ['food','wear','toy'].forEach(k=>{
-    html += '<h2>'+KIND_NAME[k]+'</h2><div class="card">';
+    html+='<h2>'+KIND_NAME[k]+'</h2><div class="card">';
     ITEMS.filter(i=>i.kind===k).forEach(it=>{
-      const own = S.inv[it.id]||0;
-      const sold = k!=='food' && own>0;
-      html += '<div class="item"><div class="ic">'+it.icon+'</div><div class="nm">'+it.name+(k==='food'?'<small>おなか +'+it.fill+(own?'　もっている '+own+'個':'')+'</small>':'')+(sold?'<span class="tag">もっている</span>':'')+'</div>'
-        + '<button data-buy="'+it.id+'"'+((sold||S.points<it.price)?' disabled':'')+'>'+(sold?'済':it.price+'pt')+'</button></div>';
+      const own=S.inv[it.id]||0,sold=k!=='food'&&own>0;
+      html+='<div class="item"><div class="ic" data-ico="'+it.id+'"></div><div class="nm">'+it.name+(k==='food'?'<small>おなか +'+it.fill+(own?'　もっている '+own+'個':'')+'</small>':'')+(sold?'<span class="tag">もっている</span>':'')+'</div>'
+        +'<button data-buy="'+it.id+'"'+((sold||S.points<it.price)?' disabled':'')+'>'+(sold?'済':it.price+'pt')+'</button></div>';
     });
-    html += '</div>';
+    html+='</div>';
   });
-  $('#shopList').innerHTML = html;
+  $('#shopList').innerHTML=html;
 
   // もちもの
-  const owned = ITEMS.filter(i=>S.inv[i.id]>0);
-  if(!owned.length){ $('#bagList').innerHTML = '<div class="card muted">まだ なにも ないよ。ショップで買ってみよう。</div>'; }
-  else {
+  const owned=ITEMS.filter(i=>S.inv[i.id]>0);
+  if(!owned.length)$('#bagList').innerHTML='<div class="card muted">まだ なにも ないよ。ショップで買ってみよう。</div>';
+  else{
     let b='';
     ['food','wear','toy'].forEach(k=>{
-      const list = owned.filter(i=>i.kind===k);
-      if(!list.length) return;
-      b += '<h2>'+KIND_NAME[k]+'</h2><div class="card">';
+      const list=owned.filter(i=>i.kind===k); if(!list.length)return;
+      b+='<h2>'+KIND_NAME[k]+'</h2><div class="card">';
       list.forEach(it=>{
-        let btn='';
-        if(k==='food') btn='<button data-feed="'+it.id+'">あげる</button>';
-        if(k==='wear') btn='<button class="sub" data-wear="'+it.id+'">'+(S.worn.includes(it.id)?'はずす':'つける')+'</button>';
-        if(k==='toy') btn='<button class="sub" data-pl="'+it.id+'">'+(S.placed.includes(it.id)?'しまう':'かざる')+'</button>';
-        b += '<div class="item"><div class="ic">'+it.icon+'</div><div class="nm">'+it.name+(k==='food'?'<small>'+S.inv[it.id]+'個</small>':'')+'</div>'+btn+'</div>';
+        let btn='',sub='';
+        if(k==='food'){btn='<button data-feed="'+it.id+'">あげる</button>';sub='<small>'+S.inv[it.id]+'個</small>';}
+        if(k==='wear')btn='<button class="sub" data-wear="'+it.id+'">'+(S.worn.includes(it.id)?'はずす':'つける')+'</button>';
+        if(k==='toy'){
+          const sk=slotOf(it.id);
+          sub=sk?'<small>いま：'+SLOT[sk].label+'</small>':'';
+          btn='<button class="sub" data-pick="'+it.id+'">'+(sk?'場所をかえる':'かざる')+'</button>'+(sk?' <button class="sub" data-unplace="'+it.id+'">しまう</button>':'');
+        }
+        b+='<div class="item"><div class="ic" data-ico="'+it.id+'"></div><div class="nm">'+it.name+sub+'</div><div class="row">'+btn+'</div></div>';
+        if(k==='toy'&&pickFor===it.id){
+          b+='<div class="chips">'+slotsFor(it).map(sk2=>{const o=S.placed[sk2];return '<button class="sub" data-slot="'+sk2+'" data-sid="'+it.id+'">'+SLOT[sk2].label+(o&&o!==it.id?'（'+byId(o).name+'と入れかえ）':'')+'</button>';}).join('')+'</div>';
+        }
       });
-      b += '</div>';
+      b+='</div>';
     });
-    $('#bagList').innerHTML = b;
+    $('#bagList').innerHTML=b;
   }
+
+  // アルバム
+  const pl=$('#photoList'); pl.innerHTML='';
+  if(!S.album.length)pl.innerHTML='<div class="card muted">まだ 写真は ありません。観光地の近くで おでかけすると、小虎が 写真を 撮ってきます。龍が来た日は、龍と写真も撮れます。</div>';
+  else S.album.slice(0,30).forEach(r=>pl.appendChild(photoEl(r)));
+  const sv=Object.entries(S.souv);
+  $('#souvList').innerHTML=sv.length?sv.map(([n,v])=>'<div class="item"><div class="ic" data-ico="'+esc(n)+'"></div><div class="nm">'+esc(n)+(v.spot?'<span class="tag">名所</span>':'')+'</div><div>×'+v.n+'</div></div>').join(''):'<div class="muted">まだ ありません。</div>';
+  $('#outLog').innerHTML=S.outs.length?S.outs.slice(0,15).map(o=>{const d=new Date(o.ts);return '<div class="item"><div class="nm">'+esc(o.place)+'<small>'+(d.getMonth()+1)+'/'+d.getDate()+' '+BAND_NAME[o.band]+(o.wx?'　'+WX_NAME[o.wx]+' '+o.temp+'℃':'')+'</small></div><div class="muted">'+esc(o.souv)+'</div></div>';}).join(''):'<div class="muted">まだ ありません。</div>';
 
   // きろく
-  $('#tierList').innerHTML = TIERS.map((x,i)=>{
-    const open = i<=ti;
-    return '<div class="item'+(open?'':' lock')+'"><div class="ic">'+x.deco+'</div><div class="nm">'+(open?x.title:'？？？')+'<small>'+fmt(x.at)+'歩〜 ／ '+(open?x.room:'？？？')+'</small></div>'
-      + (open ? '<button class="sub" data-room="'+i+'"'+(i===roomI?' disabled':'')+'>'+(i===roomI?'いま':'この部屋')+'</button>' : '')+'</div>';
+  $('#tierList').innerHTML=TIERS.map((x,i)=>{
+    const open=i<=ti;
+    return '<div class="item'+(open?'':' lock')+'"><div class="ic" style="font-size:28px;text-align:center">'+x.deco+'</div><div class="nm">'+(open?x.title:'？？？')+'<small>'+fmt(x.at)+'歩〜 ／ '+(open?x.room:'？？？')+'</small></div>'
+      +(open?'<button class="sub" data-room="'+i+'"'+(i===roomI?' disabled':'')+'>'+(i===roomI?'いま':'この部屋')+'</button>':'')+'</div>';
   }).join('');
-  const keys = Object.keys(S.days).sort().reverse().slice(0,10);
-  $('#dayList').innerHTML = keys.length ? keys.map(k=>'<div class="item"><div class="nm">'+k+'</div><div>'+fmt(S.days[k].steps)+'歩　⭐'+S.days[k].awarded+'</div></div>').join('') : '<div class="muted">まだ記録がありません。</div>';
+  const keys=Object.keys(S.days).sort().reverse().slice(0,10);
+  $('#dayList').innerHTML=keys.length?keys.map(k=>'<div class="item"><div class="nm">'+k+'</div><div>'+fmt(S.days[k].steps)+'歩　⭐'+S.days[k].awarded+'</div></div>').join(''):'<div class="muted">まだ記録がありません。</div>';
+  fillIcons();
 }
 
-/* ---------- イベント ---------- */
-document.addEventListener('click', e=>{
-  const b = e.target.closest('button,[data-place]'); if(!b) return;
-  const d = b.dataset;
+/* ================= イベント ================= */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const d=b.dataset;
   if(d.tab){
-    document.querySelectorAll('section').forEach(s=>s.classList.toggle('on', s.id==='tab-'+d.tab));
-    document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on', x===b));
+    $$('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+d.tab));
+    $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));
     window.scrollTo(0,0);
   }
-  else if(d.buy) buy(d.buy);
-  else if(d.feed) feed(d.feed);
-  else if(d.wear) toggleWear(d.wear);
-  else if(d.pl) togglePlace(d.pl);
-  else if(d.place) togglePlace(d.place);
-  else if(d.room){ S.room = +d.room; save(); render(); }
+  else if(d.buy)buy(d.buy);
+  else if(d.feed)feed(d.feed);
+  else if(d.wear)toggleWear(d.wear);
+  else if(d.pick){pickFor=pickFor===d.pick?null:d.pick;render();}
+  else if(d.unplace)unplace(d.unplace);
+  else if(d.slot)placeAt(d.sid,d.slot);
+  else if(d.room){S.room=+d.room;save();render();}
   else if(d.test){
-    if(d.test==='steps1000'){ const k=today(); recordSteps(k, ((S.days[k]||{steps:0}).steps)+1000); }
-    if(d.test==='bonus100k'){ const t0=total(); S.bonus += 100000; checkTier(t0); save(); render(); }
-    if(d.test==='pts500'){ S.points += 500; save(); render(); }
-    if(d.test==='reset' && confirm('全部消して最初からにしますか？')){ S = DEF(); save(); render(); greet(); }
+    if(d.test==='steps1000'){const k=today();recordSteps(k,todaySteps()+1000);}
+    if(d.test==='steps2000'){const k=today();recordSteps(k,todaySteps()+2000);}
+    if(d.test==='bonus100k'){S.bonus+=100000;checkTier();save();render();}
+    if(d.test==='pts500'){S.points+=500;save();render();}
+    if(d.test==='dragon'){S.dragon.today=today();S.dragon.last=today();S.dragon.visits++;save();dragonArrives();}
+    if(d.test==='reset'&&confirm('全部消して最初からにしますか？')){S=DEF();save();render();greet();}
   }
 });
-$('#stepsBtn').addEventListener('click', ()=>{
-  const n = parseInt($('#stepsIn').value, 10);
-  if(isNaN(n) || n<0){ toast('歩数を入れてね'); return; }
-  recordSteps($('#dateIn').value || today(), n);
-  $('#stepsIn').value = '';
+$('#outBtn').addEventListener('click',goOut);
+$('#dragonPhotoBtn').addEventListener('click',takeDragonPhoto);
+$('#stepsBtn').addEventListener('click',()=>{
+  const n=parseInt($('#stepsIn').value,10);
+  if(isNaN(n)||n<0){toast('歩数を入れてね');return;}
+  recordSteps($('#dateIn').value||today(),n);
+  $('#stepsIn').value='';
 });
-$('#exportBtn').addEventListener('click', ()=>{ $('#dataBox').value = JSON.stringify(S); $('#dataBox').select(); });
-$('#importBtn').addEventListener('click', ()=>{
-  try{ const o = JSON.parse($('#dataBox').value); S = Object.assign(DEF(), o); save(); render(); toast('読み込みました'); }
-  catch(e){ toast('データを読み込めませんでした'); }
+$('#exportBtn').addEventListener('click',()=>{$('#dataBox').value=JSON.stringify(S);$('#dataBox').select();});
+$('#importBtn').addEventListener('click',()=>{
+  try{const o=JSON.parse($('#dataBox').value);S=Object.assign(DEF(),o);S.dragon=Object.assign(DEF().dragon,S.dragon||{});save();render();toast('読み込みました');}
+  catch(e){toast('データを読み込めませんでした');}
 });
-$('#tiger').addEventListener('click', tapTiger);
-$('#bubble').addEventListener('click', tapTiger);
+tcv.addEventListener('click',()=>{if(!T.busy)tapTiger();});
+dcv.addEventListener('click',()=>{if(!T.busy)tapDragon();});
+$('#bubble').addEventListener('click',()=>{if(!T.busy)tapTiger();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
 
-/* ---------- 起動 ---------- */
-$('#dateIn').value = today();
-setInterval(()=>{ if(!document.hidden){ draw('sleep'); setTimeout(()=>draw('normal'),140); } }, 4500);
-setInterval(()=>{ if(!document.hidden) render(); }, 60000);
-render();
-// ?steps=1234 （&date=YYYY-MM-DD）で歩数を受け取る（ショートカット連携用）
-try{
-  const q = new URLSearchParams(location.search);
-  if(q.has('steps')){
-    const n = parseInt(q.get('steps'),10);
-    const d = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date')||'') ? q.get('date') : today();
-    if(!isNaN(n)){ recordSteps(d, n); }
-    history.replaceState(null,'',location.pathname);
-  } else { greet(); }
-}catch(e){ greet(); }
+/* ================= 起動 ================= */
+$('#dateIn').value=today();
+setInterval(()=>{if(!document.hidden&&stageMode==='room')render();},60000);
+setStage('room'); setX(30,0); render();
+window.__kotora={tigerSprite,dragonSprite,iconCanvas,makePhoto,get S(){return S;},SPOTS,goOut,render};
+(async()=>{
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.has('steps')){
+      const n=parseInt(q.get('steps'),10);
+      const dd=/^\d{4}-\d{2}-\d{2}$/.test(q.get('date')||'')?q.get('date'):today();
+      history.replaceState(null,'',location.pathname);
+      if(!isNaN(n)){recordSteps(dd,n);}
+    }
+    await Promise.race([weatherFromCache(),wait(2500)]);
+    render(); greet();
+  }catch(e){greet();}
+  schedule();
+})();
 })();
 </script>
 </body>
